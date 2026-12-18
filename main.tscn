@@ -1,0 +1,1121 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://main.gd" id="main"]
+[ext_resource type="Script" path="res://bird_flock.gd" id="birds"]
+[ext_resource type="Script" path="res://ambient_life.gd" id="life"]
+[ext_resource type="Script" path="res://player_fx.gd" id="playerfx"]
+[ext_resource type="Script" path="res://music.gd" id="music"]
+[ext_resource type="AudioStream" path="res://audio/Flying Downhill 2.mp3" id="bgm"]
+[ext_resource type="Texture2D" path="res://assets/sprites/v2/bg_sky.png" id="sky"]
+[ext_resource type="Texture2D" path="res://assets/sprites/v2/clouds/cloud_a.png" id="cloud_a"]
+[ext_resource type="Texture2D" path="res://assets/sprites/v2/clouds/cloud_b.png" id="cloud_b"]
+[ext_resource type="Texture2D" path="res://assets/sprites/v2/clouds/cloud_c.png" id="cloud_c"]
+[ext_resource type="Texture2D" path="res://assets/sprites/v2/bg_mountains.png" id="mountains"]
+[ext_resource type="Texture2D" path="res://assets/sprites/v2/mid_treeline.png" id="treeline"]
+[ext_resource type="Texture2D" path="res://assets/sprites/v2/mid_ricefields.png" id="rice"]
+[ext_resource type="Texture2D" path="res://assets/sprites/v2/ground_road.png" id="road"]
+[ext_resource type="Texture2D" path="res://assets/sprites/v2/props/prop_shelter.png" id="shelter"]
+[ext_resource type="Texture2D" path="res://assets/sprites/v2/props/prop_vending.png" id="vending"]
+[ext_resource type="Texture2D" path="res://assets/sprites/v2/props/prop_tree.png" id="tree"]
+[ext_resource type="Texture2D" path="res://assets/sprites/v2/props/bush_1.png" id="bush1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/v2/props/bush_2.png" id="bush2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/v2/props/bush_3.png" id="bush3"]
+[ext_resource type="Texture2D" path="res://assets/sprites/seamless/fg_grass.png" id="grass"]
+[ext_resource type="Shader" path="res://shaders/sun_rays.gdshader" id="rays"]
+[ext_resource type="Shader" path="res://shaders/light_shaft.gdshader" id="shaft"]
+[ext_resource type="Shader" path="res://shaders/dapple_ground.gdshader" id="dapple"]
+[ext_resource type="Shader" path="res://shaders/heat_haze.gdshader" id="haze"]
+[ext_resource type="Shader" path="res://shaders/grass_sway.gdshader" id="sway"]
+[ext_resource type="Shader" path="res://shaders/color_grade.gdshader" id="grade"]
+[ext_resource type="Shader" path="res://shaders/depth_layer.gdshader" id="depth"]
+[ext_resource type="Shader" path="res://shaders/foliage_sway.gdshader" id="foliage"]
+[ext_resource type="Shader" path="res://shaders/shadow_receiver.gdshader" id="receiver"]
+[ext_resource type="PackedScene" path="res://player.tscn" id="player"]
+
+[sub_resource type="Environment" id="Env"]
+background_mode = 3
+glow_enabled = true
+glow_levels/1 = 0.0
+glow_levels/2 = 0.6
+glow_levels/3 = 1.0
+glow_levels/4 = 0.8
+glow_levels/5 = 0.6
+glow_intensity = 0.55
+glow_strength = 1.0
+glow_bloom = 0.04
+glow_blend_mode = 1
+glow_hdr_threshold = 0.85
+
+[sub_resource type="ShaderMaterial" id="ShadowProp"]
+shader = ExtResource("receiver")
+shader_parameter/shadow_amount = 1.0
+shader_parameter/shadow_drift = 70.0
+shader_parameter/ground_y = 812.0
+
+[sub_resource type="ShaderMaterial" id="Foliage_tree"]
+shader = ExtResource("foliage")
+shader_parameter/bend_px = 18.0
+shader_parameter/flutter_px = 5.0
+shader_parameter/flutter_speed = 0.8
+shader_parameter/bend_curve = 1.8
+shader_parameter/margin_px = 34.0
+shader_parameter/shadow_amount = 1.0
+shader_parameter/shadow_drift = 70.0
+shader_parameter/ground_y = 812.0
+
+[sub_resource type="ShaderMaterial" id="Foliage_bush"]
+shader = ExtResource("foliage")
+shader_parameter/bend_px = 14.0
+shader_parameter/flutter_px = 6.0
+shader_parameter/flutter_speed = 1.4
+shader_parameter/bend_curve = 1.3
+shader_parameter/margin_px = 26.0
+shader_parameter/shadow_amount = 1.0
+shader_parameter/shadow_drift = 70.0
+shader_parameter/ground_y = 812.0
+
+[sub_resource type="ShaderMaterial" id="MountainsDepth"]
+shader = ExtResource("depth")
+shader_parameter/haze_color = Color(0.56, 0.72, 0.88, 1)
+shader_parameter/haze_top = 0.1
+shader_parameter/haze_bottom = 0.22
+shader_parameter/haze_y0 = 0.4
+shader_parameter/haze_y1 = 0.7
+shader_parameter/desaturate = 0.05
+shader_parameter/near_y0 = 2.0
+shader_parameter/near_y1 = 2.0
+shader_parameter/near_shift = 0.0
+shader_parameter/shadow_amount = 0.7
+shader_parameter/shadow_drift = 14.0
+
+[sub_resource type="ShaderMaterial" id="TreelineDepth"]
+shader = ExtResource("depth")
+shader_parameter/haze_color = Color(0.72, 0.83, 0.92, 1)
+shader_parameter/haze_top = 0.2
+shader_parameter/haze_bottom = 0.1
+shader_parameter/haze_y0 = 0.4
+shader_parameter/haze_y1 = 0.7
+shader_parameter/desaturate = 0.06
+shader_parameter/near_y0 = 2.0
+shader_parameter/near_y1 = 2.0
+shader_parameter/near_shift = 0.0
+shader_parameter/sway_px = 1.5
+shader_parameter/sway_base = 0.7
+shader_parameter/sway_top = 0.4
+shader_parameter/sheen = 0.04
+shader_parameter/shadow_amount = 0.9
+shader_parameter/shadow_drift = 30.0
+
+[sub_resource type="ShaderMaterial" id="RicefieldsDepth"]
+shader = ExtResource("depth")
+shader_parameter/haze_color = Color(0.72, 0.83, 0.92, 1)
+shader_parameter/haze_top = 0.14
+shader_parameter/haze_bottom = 0.0
+shader_parameter/haze_y0 = 0.47
+shader_parameter/haze_y1 = 0.6
+shader_parameter/desaturate = 0.0
+shader_parameter/near_y0 = 0.5
+shader_parameter/near_y1 = 0.57
+shader_parameter/near_shift = 0.0
+shader_parameter/sway_px = 2.0
+shader_parameter/sway_base = 0.62
+shader_parameter/sway_top = 0.47
+shader_parameter/sheen = 0.18
+shader_parameter/shadow_amount = 1.0
+shader_parameter/shadow_drift = 45.0
+
+[sub_resource type="ShaderMaterial" id="RoadDepth"]
+shader = ExtResource("depth")
+shader_parameter/haze_color = Color(0.72, 0.83, 0.92, 1)
+shader_parameter/haze_top = 0.0
+shader_parameter/haze_bottom = 0.0
+shader_parameter/haze_y0 = 0.0
+shader_parameter/haze_y1 = 1.0
+shader_parameter/desaturate = 0.0
+shader_parameter/near_y0 = 2.0
+shader_parameter/near_y1 = 2.0
+shader_parameter/near_shift = 0.0
+shader_parameter/sway_px = 12.0
+shader_parameter/sway_base = 0.725
+shader_parameter/sway_top = 0.565
+shader_parameter/sheen = 0.06
+shader_parameter/shadow_amount = 1.0
+shader_parameter/shadow_drift = 70.0
+
+[sub_resource type="ShaderMaterial" id="CloudFar"]
+shader = ExtResource("depth")
+shader_parameter/haze_color = Color(0.74, 0.84, 0.94, 1)
+shader_parameter/haze_top = 0.08
+shader_parameter/haze_bottom = 0.48
+shader_parameter/haze_y0 = 0.3
+shader_parameter/haze_y1 = 1.0
+shader_parameter/desaturate = 0.1
+shader_parameter/near_y0 = 2.0
+shader_parameter/near_y1 = 2.0
+shader_parameter/near_shift = 0.0
+shader_parameter/fade_y0 = 0.5
+shader_parameter/fade_y1 = 1.0
+shader_parameter/fade_wobble = 0.06
+
+[sub_resource type="ShaderMaterial" id="CloudNear"]
+shader = ExtResource("depth")
+shader_parameter/haze_color = Color(0.74, 0.84, 0.94, 1)
+shader_parameter/haze_top = 0.0
+shader_parameter/haze_bottom = 0.12
+shader_parameter/haze_y0 = 0.5
+shader_parameter/haze_y1 = 1.0
+shader_parameter/desaturate = 0.0
+shader_parameter/near_y0 = 2.0
+shader_parameter/near_y1 = 2.0
+shader_parameter/near_shift = 0.0
+shader_parameter/fade_y0 = 0.58
+shader_parameter/fade_y1 = 1.0
+shader_parameter/fade_wobble = 0.06
+
+[sub_resource type="Gradient" id="MistGrad"]
+offsets = PackedFloat32Array(0, 0.5, 1)
+colors = PackedColorArray(0.85, 0.91, 0.97, 0, 0.85, 0.91, 0.97, 1, 0.85, 0.91, 0.97, 0)
+
+[sub_resource type="GradientTexture2D" id="MistTex"]
+gradient = SubResource("MistGrad")
+width = 8
+height = 128
+fill_from = Vector2(0, 0)
+fill_to = Vector2(0, 1)
+
+[sub_resource type="ShaderMaterial" id="SunRaysMat"]
+shader = ExtResource("rays")
+
+[sub_resource type="ShaderMaterial" id="ShaftMat"]
+shader = ExtResource("shaft")
+
+[sub_resource type="ShaderMaterial" id="SwayMat"]
+shader = ExtResource("sway")
+
+[sub_resource type="ShaderMaterial" id="GradeMat"]
+shader = ExtResource("grade")
+
+[sub_resource type="ShaderMaterial" id="HazeMat"]
+shader = ExtResource("haze")
+
+[sub_resource type="ShaderMaterial" id="Dapple_TreeA"]
+shader = ExtResource("dapple")
+shader_parameter/tree_x = 1987.5
+shader_parameter/ground_y = 860.0
+
+[sub_resource type="ShaderMaterial" id="Dapple_TreeB"]
+shader = ExtResource("dapple")
+shader_parameter/tree_x = 4237.5
+shader_parameter/ground_y = 860.0
+
+[sub_resource type="ShaderMaterial" id="Dapple_TreeC"]
+shader = ExtResource("dapple")
+shader_parameter/tree_x = 7837.5
+shader_parameter/ground_y = 860.0
+
+[sub_resource type="ShaderMaterial" id="Dapple_TreeD"]
+shader = ExtResource("dapple")
+shader_parameter/tree_x = 10187.5
+shader_parameter/ground_y = 860.0
+
+[sub_resource type="ShaderMaterial" id="Dapple_TreeE"]
+shader = ExtResource("dapple")
+shader_parameter/tree_x = 13187.5
+shader_parameter/ground_y = 860.0
+
+
+[sub_resource type="Gradient" id="LightTextureGrad"]
+offsets = PackedFloat32Array(0, 0.35, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0.45, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="LightTexture"]
+gradient = SubResource("LightTextureGrad")
+width = 512
+height = 512
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="Gradient" id="DotTextureGrad"]
+offsets = PackedFloat32Array(0, 0.4, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0.5, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="DotTexture"]
+gradient = SubResource("DotTextureGrad")
+width = 24
+height = 24
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="WorldBoundaryShape2D" id="GroundShape"]
+normal = Vector2(0, -1)
+
+[sub_resource type="WorldBoundaryShape2D" id="LeftWallShape"]
+normal = Vector2(1, 0)
+
+[sub_resource type="WorldBoundaryShape2D" id="RightWallShape"]
+normal = Vector2(-1, 0)
+
+[sub_resource type="Gradient" id="SparkleGrad"]
+offsets = PackedFloat32Array(0, 0.12, 0.24, 0.36, 0.5, 0.62, 0.76, 0.88, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0.35, 1, 1, 1, 1, 1, 1, 1, 0.45, 1, 1, 1, 1, 1, 1, 1, 0.4, 1, 1, 1, 0.9, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture1D" id="SparkleTex"]
+gradient = SubResource("SparkleGrad")
+
+[sub_resource type="ParticleProcessMaterial" id="PollenProcess"]
+particle_flag_disable_z = true
+emission_shape = 3
+emission_box_extents = Vector3(1150, 620, 1)
+direction = Vector3(1, -0.2, 0)
+spread = 180.0
+initial_velocity_min = 6.0
+initial_velocity_max = 24.0
+gravity = Vector3(5, -6, 0)
+scale_min = 0.35
+scale_max = 1.1
+color = Color(1.3, 1.05, 0.6, 0.9)
+color_ramp = SubResource("SparkleTex")
+hue_variation_min = -0.03
+hue_variation_max = 0.03
+turbulence_enabled = true
+turbulence_noise_strength = 2.0
+turbulence_noise_scale = 6.0
+turbulence_influence_min = 0.04
+turbulence_influence_max = 0.12
+
+[sub_resource type="ParticleProcessMaterial" id="ShaftDustProcess"]
+particle_flag_disable_z = true
+emission_shape = 3
+emission_box_extents = Vector3(150, 190, 1)
+direction = Vector3(0.3, 1, 0)
+spread = 180.0
+initial_velocity_min = 2.0
+initial_velocity_max = 9.0
+gravity = Vector3(0, 1.5, 0)
+scale_min = 0.12
+scale_max = 0.35
+color = Color(1.4, 1.15, 0.75, 0.9)
+color_ramp = SubResource("SparkleTex")
+turbulence_enabled = true
+turbulence_noise_strength = 1.5
+turbulence_noise_scale = 3.0
+turbulence_influence_min = 0.05
+turbulence_influence_max = 0.15
+
+[sub_resource type="CanvasItemMaterial" id="AddBlend"]
+blend_mode = 1
+
+[sub_resource type="RectangleShape2D" id="ShelterLedge1Shape"]
+size = Vector2(781, 20)
+
+[sub_resource type="RectangleShape2D" id="VendingLedge1Shape"]
+size = Vector2(162, 20)
+
+[sub_resource type="RectangleShape2D" id="BushALedge1Shape"]
+size = Vector2(185, 20)
+
+[sub_resource type="RectangleShape2D" id="TreeALedge1Shape"]
+size = Vector2(731, 20)
+
+[sub_resource type="RectangleShape2D" id="BushBLedge1Shape"]
+size = Vector2(269, 20)
+
+[sub_resource type="RectangleShape2D" id="VendingBLedge1Shape"]
+size = Vector2(162, 20)
+
+[sub_resource type="RectangleShape2D" id="TreeBLedge1Shape"]
+size = Vector2(731, 20)
+
+[sub_resource type="RectangleShape2D" id="BushCLedge1Shape"]
+size = Vector2(228, 20)
+
+[sub_resource type="RectangleShape2D" id="VendingCLedge1Shape"]
+size = Vector2(162, 20)
+
+[sub_resource type="RectangleShape2D" id="ShelterCLedge1Shape"]
+size = Vector2(781, 20)
+
+[sub_resource type="RectangleShape2D" id="TreeCLedge1Shape"]
+size = Vector2(731, 20)
+
+[sub_resource type="RectangleShape2D" id="BushDLedge1Shape"]
+size = Vector2(185, 20)
+
+[sub_resource type="RectangleShape2D" id="VendingDLedge1Shape"]
+size = Vector2(162, 20)
+
+[sub_resource type="RectangleShape2D" id="TreeDLedge1Shape"]
+size = Vector2(731, 20)
+
+[sub_resource type="RectangleShape2D" id="BushELedge1Shape"]
+size = Vector2(195, 20)
+
+[sub_resource type="RectangleShape2D" id="BushE2Ledge1Shape"]
+size = Vector2(289, 20)
+
+[sub_resource type="RectangleShape2D" id="VendingELedge1Shape"]
+size = Vector2(162, 20)
+
+[sub_resource type="RectangleShape2D" id="VendingE2Ledge1Shape"]
+size = Vector2(162, 20)
+
+[sub_resource type="RectangleShape2D" id="TreeELedge1Shape"]
+size = Vector2(731, 20)
+
+[sub_resource type="RectangleShape2D" id="BushFLedge1Shape"]
+size = Vector2(185, 20)
+
+[sub_resource type="RectangleShape2D" id="VendingFLedge1Shape"]
+size = Vector2(162, 20)
+
+[sub_resource type="RectangleShape2D" id="EndShelterLedge1Shape"]
+size = Vector2(781, 20)
+
+[node name="Main" type="Node2D"]
+script = ExtResource("main")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env")
+
+[node name="Background" type="ParallaxBackground" parent="."]
+
+[node name="Sky" type="ParallaxLayer" parent="Background"]
+motion_scale = Vector2(0.02, 1)
+motion_mirroring = Vector2(1920, 0)
+
+[node name="Sprite2D" type="Sprite2D" parent="Background/Sky"]
+position = Vector2(0, 0)
+texture = ExtResource("sky")
+centered = false
+
+[node name="CloudsFar" type="ParallaxLayer" parent="Background"]
+motion_scale = Vector2(0.04, 1)
+motion_mirroring = Vector2(3840, 0)
+
+[node name="Cloud1" type="Sprite2D" parent="Background/CloudsFar"]
+modulate = Color(1, 1, 1, 1.0)
+material = SubResource("CloudFar")
+position = Vector2(150, 110)
+scale = Vector2(0.3, 0.3)
+texture = ExtResource("cloud_a")
+centered = false
+flip_h = false
+
+[node name="Cloud2" type="Sprite2D" parent="Background/CloudsFar"]
+modulate = Color(1, 1, 1, 1.0)
+material = SubResource("CloudFar")
+position = Vector2(1250, 170)
+scale = Vector2(0.26, 0.26)
+texture = ExtResource("cloud_b")
+centered = false
+flip_h = false
+
+[node name="Cloud3" type="Sprite2D" parent="Background/CloudsFar"]
+modulate = Color(1, 1, 1, 1.0)
+material = SubResource("CloudFar")
+position = Vector2(2150, 210)
+scale = Vector2(0.34, 0.34)
+texture = ExtResource("cloud_c")
+centered = false
+flip_h = true
+
+[node name="Cloud4" type="Sprite2D" parent="Background/CloudsFar"]
+modulate = Color(1, 1, 1, 1.0)
+material = SubResource("CloudFar")
+position = Vector2(2900, 150)
+scale = Vector2(0.25, 0.25)
+texture = ExtResource("cloud_a")
+centered = false
+flip_h = true
+
+[node name="Cloud5" type="Sprite2D" parent="Background/CloudsFar"]
+modulate = Color(1, 1, 1, 1.0)
+material = SubResource("CloudFar")
+position = Vector2(3500, 225)
+scale = Vector2(0.26, 0.26)
+texture = ExtResource("cloud_c")
+centered = false
+flip_h = false
+
+[node name="Mountains" type="ParallaxLayer" parent="Background"]
+motion_scale = Vector2(0.12, 1)
+motion_mirroring = Vector2(1920, 0)
+
+[node name="Sprite2D" type="Sprite2D" parent="Background/Mountains"]
+material = SubResource("MountainsDepth")
+position = Vector2(0, -150)
+texture = ExtResource("mountains")
+centered = false
+
+[node name="MistFar" type="ParallaxLayer" parent="Background"]
+motion_scale = Vector2(0, 0)
+
+[node name="Band" type="TextureRect" parent="Background/MistFar"]
+modulate = Color(1, 1, 1, 0.16)
+offset_left = -400.0
+offset_top = 430.0
+offset_right = 2320.0
+offset_bottom = 560.0
+texture = SubResource("MistTex")
+expand_mode = 1
+mouse_filter = 2
+
+[node name="CloudsNear" type="ParallaxLayer" parent="Background"]
+motion_scale = Vector2(0.2, 1)
+motion_mirroring = Vector2(3840, 0)
+
+[node name="Cloud1" type="Sprite2D" parent="Background/CloudsNear"]
+modulate = Color(1, 1, 1, 1.0)
+material = SubResource("CloudNear")
+position = Vector2(700, -60)
+scale = Vector2(0.42, 0.42)
+texture = ExtResource("cloud_a")
+centered = false
+flip_h = false
+
+[node name="Cloud2" type="Sprite2D" parent="Background/CloudsNear"]
+modulate = Color(1, 1, 1, 1.0)
+material = SubResource("CloudNear")
+position = Vector2(1900, 90)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("cloud_c")
+centered = false
+flip_h = false
+
+[node name="Cloud3" type="Sprite2D" parent="Background/CloudsNear"]
+modulate = Color(1, 1, 1, 1.0)
+material = SubResource("CloudNear")
+position = Vector2(2650, 40)
+scale = Vector2(0.38, 0.38)
+texture = ExtResource("cloud_b")
+centered = false
+flip_h = true
+
+[node name="Birds" type="ParallaxLayer" parent="Background"]
+motion_scale = Vector2(0, 0)
+
+[node name="Flocks" type="Node2D" parent="Background/Birds"]
+script = ExtResource("birds")
+
+[node name="SunRays" type="ParallaxLayer" parent="Background"]
+motion_scale = Vector2(0, 0)
+
+[node name="ColorRect" type="ColorRect" parent="Background/SunRays"]
+material = SubResource("SunRaysMat")
+offset_left = -400.0
+offset_right = 2320.0
+offset_bottom = 1080.0
+mouse_filter = 2
+
+[node name="Treeline" type="ParallaxLayer" parent="Background"]
+motion_scale = Vector2(0.3, 1)
+motion_mirroring = Vector2(1920, 0)
+
+[node name="Sprite2D" type="Sprite2D" parent="Background/Treeline"]
+material = SubResource("TreelineDepth")
+position = Vector2(0, -70)
+texture = ExtResource("treeline")
+centered = false
+
+[node name="MistNear" type="ParallaxLayer" parent="Background"]
+motion_scale = Vector2(0, 0)
+
+[node name="Band" type="TextureRect" parent="Background/MistNear"]
+modulate = Color(1, 1, 1, 0.22)
+offset_left = -400.0
+offset_top = 480.0
+offset_right = 2320.0
+offset_bottom = 590.0
+texture = SubResource("MistTex")
+expand_mode = 1
+mouse_filter = 2
+
+[node name="Ricefields" type="ParallaxLayer" parent="Background"]
+motion_scale = Vector2(0.5, 1)
+motion_mirroring = Vector2(1920, 0)
+
+[node name="Sprite2D" type="Sprite2D" parent="Background/Ricefields"]
+material = SubResource("RicefieldsDepth")
+position = Vector2(0, 20)
+texture = ExtResource("rice")
+centered = false
+
+[node name="Road" type="ParallaxLayer" parent="Background"]
+motion_scale = Vector2(1.0, 1)
+motion_mirroring = Vector2(1920, 0)
+
+[node name="Sprite2D" type="Sprite2D" parent="Background/Road"]
+material = SubResource("RoadDepth")
+position = Vector2(0, 0)
+texture = ExtResource("road")
+centered = false
+
+[node name="Dapples" type="Node2D" parent="."]
+z_index = -5
+
+[node name="TreeA" type="ColorRect" parent="Dapples"]
+material = SubResource("Dapple_TreeA")
+offset_left = 1579.0
+offset_top = 778.0
+offset_right = 2476.0
+offset_bottom = 952.0
+mouse_filter = 2
+
+[node name="TreeB" type="ColorRect" parent="Dapples"]
+material = SubResource("Dapple_TreeB")
+offset_left = 3829.0
+offset_top = 778.0
+offset_right = 4726.0
+offset_bottom = 952.0
+mouse_filter = 2
+
+[node name="TreeC" type="ColorRect" parent="Dapples"]
+material = SubResource("Dapple_TreeC")
+offset_left = 7429.0
+offset_top = 778.0
+offset_right = 8326.0
+offset_bottom = 952.0
+mouse_filter = 2
+
+[node name="TreeD" type="ColorRect" parent="Dapples"]
+material = SubResource("Dapple_TreeD")
+offset_left = 9779.0
+offset_top = 778.0
+offset_right = 10676.0
+offset_bottom = 952.0
+mouse_filter = 2
+
+[node name="TreeE" type="ColorRect" parent="Dapples"]
+material = SubResource("Dapple_TreeE")
+offset_left = 12779.0
+offset_top = 778.0
+offset_right = 13676.0
+offset_bottom = 952.0
+mouse_filter = 2
+
+[node name="Scenery" type="Node2D" parent="."]
+
+[node name="BushStart" type="Sprite2D" parent="Scenery"]
+material = SubResource("Foliage_bush")
+z_index = -1
+position = Vector2(60, 679)
+scale = Vector2(0.6, 0.6)
+texture = ExtResource("bush2")
+centered = false
+flip_h = false
+
+[node name="Shelter" type="Sprite2D" parent="Scenery"]
+material = SubResource("ShadowProp")
+z_index = -1
+position = Vector2(250, 301)
+scale = Vector2(0.75, 0.75)
+texture = ExtResource("shelter")
+centered = false
+flip_h = false
+
+[node name="Vending" type="Sprite2D" parent="Scenery"]
+material = SubResource("ShadowProp")
+z_index = -1
+position = Vector2(1150, 516)
+scale = Vector2(0.38, 0.38)
+texture = ExtResource("vending")
+centered = false
+flip_h = false
+
+[node name="BushA" type="Sprite2D" parent="Scenery"]
+material = SubResource("Foliage_bush")
+z_index = -1
+position = Vector2(1330, 654)
+scale = Vector2(0.7, 0.7)
+texture = ExtResource("bush1")
+centered = false
+flip_h = false
+
+[node name="TreeA" type="Sprite2D" parent="Scenery"]
+material = SubResource("Foliage_tree")
+z_index = -2
+position = Vector2(1500, -25)
+scale = Vector2(0.82, 0.82)
+texture = ExtResource("tree")
+centered = false
+flip_h = false
+
+[node name="BushB" type="Sprite2D" parent="Scenery"]
+material = SubResource("Foliage_bush")
+z_index = -1
+position = Vector2(3200, 672)
+scale = Vector2(0.7, 0.7)
+texture = ExtResource("bush3")
+centered = false
+flip_h = false
+
+[node name="VendingB" type="Sprite2D" parent="Scenery"]
+material = SubResource("ShadowProp")
+z_index = -1
+position = Vector2(3620, 516)
+scale = Vector2(0.38, 0.38)
+texture = ExtResource("vending")
+centered = false
+flip_h = false
+
+[node name="TreeB" type="Sprite2D" parent="Scenery"]
+material = SubResource("Foliage_tree")
+z_index = -2
+position = Vector2(3750, -25)
+scale = Vector2(0.82, 0.82)
+texture = ExtResource("tree")
+centered = false
+flip_h = false
+
+[node name="BushB2" type="Sprite2D" parent="Scenery"]
+material = SubResource("Foliage_bush")
+z_index = -1
+position = Vector2(4700, 686)
+scale = Vector2(0.55, 0.55)
+texture = ExtResource("bush1")
+centered = false
+flip_h = true
+
+[node name="BushC" type="Sprite2D" parent="Scenery"]
+material = SubResource("Foliage_bush")
+z_index = -1
+position = Vector2(5600, 658)
+scale = Vector2(0.7, 0.7)
+texture = ExtResource("bush2")
+centered = false
+flip_h = false
+
+[node name="VendingC" type="Sprite2D" parent="Scenery"]
+material = SubResource("ShadowProp")
+z_index = -1
+position = Vector2(6000, 516)
+scale = Vector2(0.38, 0.38)
+texture = ExtResource("vending")
+centered = false
+flip_h = false
+
+[node name="ShelterC" type="Sprite2D" parent="Scenery"]
+material = SubResource("ShadowProp")
+z_index = -1
+position = Vector2(6230, 301)
+scale = Vector2(0.75, 0.75)
+texture = ExtResource("shelter")
+centered = false
+flip_h = false
+
+[node name="TreeC" type="Sprite2D" parent="Scenery"]
+material = SubResource("Foliage_tree")
+z_index = -2
+position = Vector2(7350, -25)
+scale = Vector2(0.82, 0.82)
+texture = ExtResource("tree")
+centered = false
+flip_h = false
+
+[node name="BushC2" type="Sprite2D" parent="Scenery"]
+material = SubResource("Foliage_bush")
+z_index = -1
+position = Vector2(8300, 701)
+scale = Vector2(0.55, 0.55)
+texture = ExtResource("bush3")
+centered = false
+flip_h = true
+
+[node name="BushD" type="Sprite2D" parent="Scenery"]
+material = SubResource("Foliage_bush")
+z_index = -1
+position = Vector2(9200, 654)
+scale = Vector2(0.7, 0.7)
+texture = ExtResource("bush1")
+centered = false
+flip_h = false
+
+[node name="VendingD" type="Sprite2D" parent="Scenery"]
+material = SubResource("ShadowProp")
+z_index = -1
+position = Vector2(9500, 516)
+scale = Vector2(0.38, 0.38)
+texture = ExtResource("vending")
+centered = false
+flip_h = false
+
+[node name="TreeD" type="Sprite2D" parent="Scenery"]
+material = SubResource("Foliage_tree")
+z_index = -2
+position = Vector2(9700, -25)
+scale = Vector2(0.82, 0.82)
+texture = ExtResource("tree")
+centered = false
+flip_h = false
+
+[node name="BushD2" type="Sprite2D" parent="Scenery"]
+material = SubResource("Foliage_bush")
+z_index = -1
+position = Vector2(10600, 691)
+scale = Vector2(0.6, 0.6)
+texture = ExtResource("bush3")
+centered = false
+flip_h = true
+
+[node name="BushE" type="Sprite2D" parent="Scenery"]
+material = SubResource("Foliage_bush")
+z_index = -1
+position = Vector2(11500, 679)
+scale = Vector2(0.6, 0.6)
+texture = ExtResource("bush2")
+centered = false
+flip_h = false
+
+[node name="BushE2" type="Sprite2D" parent="Scenery"]
+material = SubResource("Foliage_bush")
+z_index = -1
+position = Vector2(11800, 663)
+scale = Vector2(0.75, 0.75)
+texture = ExtResource("bush3")
+centered = false
+flip_h = false
+
+[node name="VendingE" type="Sprite2D" parent="Scenery"]
+material = SubResource("ShadowProp")
+z_index = -1
+position = Vector2(12300, 516)
+scale = Vector2(0.38, 0.38)
+texture = ExtResource("vending")
+centered = false
+flip_h = false
+
+[node name="VendingE2" type="Sprite2D" parent="Scenery"]
+material = SubResource("ShadowProp")
+z_index = -1
+position = Vector2(12480, 516)
+scale = Vector2(0.38, 0.38)
+texture = ExtResource("vending")
+centered = false
+flip_h = false
+
+[node name="TreeE" type="Sprite2D" parent="Scenery"]
+material = SubResource("Foliage_tree")
+z_index = -2
+position = Vector2(12700, -25)
+scale = Vector2(0.82, 0.82)
+texture = ExtResource("tree")
+centered = false
+flip_h = false
+
+[node name="BushF" type="Sprite2D" parent="Scenery"]
+material = SubResource("Foliage_bush")
+z_index = -1
+position = Vector2(14000, 654)
+scale = Vector2(0.7, 0.7)
+texture = ExtResource("bush1")
+centered = false
+flip_h = false
+
+[node name="VendingF" type="Sprite2D" parent="Scenery"]
+material = SubResource("ShadowProp")
+z_index = -1
+position = Vector2(14300, 516)
+scale = Vector2(0.38, 0.38)
+texture = ExtResource("vending")
+centered = false
+flip_h = false
+
+[node name="EndShelter" type="Sprite2D" parent="Scenery"]
+material = SubResource("ShadowProp")
+z_index = -1
+position = Vector2(14530, 301)
+scale = Vector2(0.75, 0.75)
+texture = ExtResource("shelter")
+centered = false
+flip_h = false
+
+[node name="BushF2" type="Sprite2D" parent="Scenery"]
+material = SubResource("Foliage_bush")
+z_index = -1
+position = Vector2(15500, 679)
+scale = Vector2(0.6, 0.6)
+texture = ExtResource("bush2")
+centered = false
+flip_h = true
+
+[node name="ShelterShaft" type="Polygon2D" parent="."]
+z_index = -1
+material = SubResource("ShaftMat")
+polygon = PackedVector2Array(416, 441, 549, 441, 865, 772, 682, 772)
+uv = PackedVector2Array(0, 0, 1, 0, 1, 1, 0, 1)
+
+[node name="ShaftDust" type="GPUParticles2D" parent="."]
+z_index = -1
+material = SubResource("AddBlend")
+position = Vector2(649, 556)
+amount = 40
+process_material = SubResource("ShaftDustProcess")
+texture = SubResource("DotTexture")
+lifetime = 9.0
+preprocess = 9.0
+
+[node name="VendingLight" type="PointLight2D" parent="."]
+position = Vector2(1238, 599)
+color = Color(0.93, 0.97, 1, 1)
+energy = 1.1
+texture = SubResource("LightTexture")
+texture_scale = 1.6
+
+[node name="Ground" type="StaticBody2D" parent="."]
+position = Vector2(0, 905)
+
+[node name="Path" type="CollisionShape2D" parent="Ground"]
+shape = SubResource("GroundShape")
+
+[node name="LeftWall" type="CollisionShape2D" parent="Ground"]
+shape = SubResource("LeftWallShape")
+
+[node name="RightWall" type="CollisionShape2D" parent="Ground"]
+position = Vector2(16000, 0)
+shape = SubResource("RightWallShape")
+
+[node name="Ledges" type="Node2D" parent="."]
+
+[node name="ShelterLedge1" type="StaticBody2D" parent="Ledges"]
+position = Vector2(666, 309)
+
+[node name="Shape" type="CollisionShape2D" parent="Ledges/ShelterLedge1"]
+position = Vector2(0, 10)
+shape = SubResource("ShelterLedge1Shape")
+one_way_collision = true
+
+[node name="VendingLedge1" type="StaticBody2D" parent="Ledges"]
+position = Vector2(1238, 520)
+
+[node name="Shape" type="CollisionShape2D" parent="Ledges/VendingLedge1"]
+position = Vector2(0, 10)
+shape = SubResource("VendingLedge1Shape")
+one_way_collision = true
+
+[node name="BushALedge1" type="StaticBody2D" parent="Ledges"]
+position = Vector2(1490, 678)
+
+[node name="Shape" type="CollisionShape2D" parent="Ledges/BushALedge1"]
+position = Vector2(0, 10)
+shape = SubResource("BushALedge1Shape")
+one_way_collision = true
+
+[node name="TreeALedge1" type="StaticBody2D" parent="Ledges"]
+position = Vector2(1963, 319)
+
+[node name="Shape" type="CollisionShape2D" parent="Ledges/TreeALedge1"]
+position = Vector2(0, 10)
+shape = SubResource("TreeALedge1Shape")
+one_way_collision = true
+
+[node name="BushBLedge1" type="StaticBody2D" parent="Ledges"]
+position = Vector2(3418, 696)
+
+[node name="Shape" type="CollisionShape2D" parent="Ledges/BushBLedge1"]
+position = Vector2(0, 10)
+shape = SubResource("BushBLedge1Shape")
+one_way_collision = true
+
+[node name="VendingBLedge1" type="StaticBody2D" parent="Ledges"]
+position = Vector2(3708, 520)
+
+[node name="Shape" type="CollisionShape2D" parent="Ledges/VendingBLedge1"]
+position = Vector2(0, 10)
+shape = SubResource("VendingBLedge1Shape")
+one_way_collision = true
+
+[node name="TreeBLedge1" type="StaticBody2D" parent="Ledges"]
+position = Vector2(4213, 319)
+
+[node name="Shape" type="CollisionShape2D" parent="Ledges/TreeBLedge1"]
+position = Vector2(0, 10)
+shape = SubResource("TreeBLedge1Shape")
+one_way_collision = true
+
+[node name="BushCLedge1" type="StaticBody2D" parent="Ledges"]
+position = Vector2(5776, 682)
+
+[node name="Shape" type="CollisionShape2D" parent="Ledges/BushCLedge1"]
+position = Vector2(0, 10)
+shape = SubResource("BushCLedge1Shape")
+one_way_collision = true
+
+[node name="VendingCLedge1" type="StaticBody2D" parent="Ledges"]
+position = Vector2(6088, 520)
+
+[node name="Shape" type="CollisionShape2D" parent="Ledges/VendingCLedge1"]
+position = Vector2(0, 10)
+shape = SubResource("VendingCLedge1Shape")
+one_way_collision = true
+
+[node name="ShelterCLedge1" type="StaticBody2D" parent="Ledges"]
+position = Vector2(6646, 309)
+
+[node name="Shape" type="CollisionShape2D" parent="Ledges/ShelterCLedge1"]
+position = Vector2(0, 10)
+shape = SubResource("ShelterCLedge1Shape")
+one_way_collision = true
+
+[node name="TreeCLedge1" type="StaticBody2D" parent="Ledges"]
+position = Vector2(7813, 319)
+
+[node name="Shape" type="CollisionShape2D" parent="Ledges/TreeCLedge1"]
+position = Vector2(0, 10)
+shape = SubResource("TreeCLedge1Shape")
+one_way_collision = true
+
+[node name="BushDLedge1" type="StaticBody2D" parent="Ledges"]
+position = Vector2(9360, 678)
+
+[node name="Shape" type="CollisionShape2D" parent="Ledges/BushDLedge1"]
+position = Vector2(0, 10)
+shape = SubResource("BushDLedge1Shape")
+one_way_collision = true
+
+[node name="VendingDLedge1" type="StaticBody2D" parent="Ledges"]
+position = Vector2(9588, 520)
+
+[node name="Shape" type="CollisionShape2D" parent="Ledges/VendingDLedge1"]
+position = Vector2(0, 10)
+shape = SubResource("VendingDLedge1Shape")
+one_way_collision = true
+
+[node name="TreeDLedge1" type="StaticBody2D" parent="Ledges"]
+position = Vector2(10163, 319)
+
+[node name="Shape" type="CollisionShape2D" parent="Ledges/TreeDLedge1"]
+position = Vector2(0, 10)
+shape = SubResource("TreeDLedge1Shape")
+one_way_collision = true
+
+[node name="BushELedge1" type="StaticBody2D" parent="Ledges"]
+position = Vector2(11651, 699)
+
+[node name="Shape" type="CollisionShape2D" parent="Ledges/BushELedge1"]
+position = Vector2(0, 10)
+shape = SubResource("BushELedge1Shape")
+one_way_collision = true
+
+[node name="BushE2Ledge1" type="StaticBody2D" parent="Ledges"]
+position = Vector2(12033, 688)
+
+[node name="Shape" type="CollisionShape2D" parent="Ledges/BushE2Ledge1"]
+position = Vector2(0, 10)
+shape = SubResource("BushE2Ledge1Shape")
+one_way_collision = true
+
+[node name="VendingELedge1" type="StaticBody2D" parent="Ledges"]
+position = Vector2(12388, 520)
+
+[node name="Shape" type="CollisionShape2D" parent="Ledges/VendingELedge1"]
+position = Vector2(0, 10)
+shape = SubResource("VendingELedge1Shape")
+one_way_collision = true
+
+[node name="VendingE2Ledge1" type="StaticBody2D" parent="Ledges"]
+position = Vector2(12568, 520)
+
+[node name="Shape" type="CollisionShape2D" parent="Ledges/VendingE2Ledge1"]
+position = Vector2(0, 10)
+shape = SubResource("VendingE2Ledge1Shape")
+one_way_collision = true
+
+[node name="TreeELedge1" type="StaticBody2D" parent="Ledges"]
+position = Vector2(13163, 319)
+
+[node name="Shape" type="CollisionShape2D" parent="Ledges/TreeELedge1"]
+position = Vector2(0, 10)
+shape = SubResource("TreeELedge1Shape")
+one_way_collision = true
+
+[node name="BushFLedge1" type="StaticBody2D" parent="Ledges"]
+position = Vector2(14160, 678)
+
+[node name="Shape" type="CollisionShape2D" parent="Ledges/BushFLedge1"]
+position = Vector2(0, 10)
+shape = SubResource("BushFLedge1Shape")
+one_way_collision = true
+
+[node name="VendingFLedge1" type="StaticBody2D" parent="Ledges"]
+position = Vector2(14388, 520)
+
+[node name="Shape" type="CollisionShape2D" parent="Ledges/VendingFLedge1"]
+position = Vector2(0, 10)
+shape = SubResource("VendingFLedge1Shape")
+one_way_collision = true
+
+[node name="EndShelterLedge1" type="StaticBody2D" parent="Ledges"]
+position = Vector2(14946, 309)
+
+[node name="Shape" type="CollisionShape2D" parent="Ledges/EndShelterLedge1"]
+position = Vector2(0, 10)
+shape = SubResource("EndShelterLedge1Shape")
+one_way_collision = true
+
+[node name="AmbientLife" type="Node2D" parent="."]
+script = ExtResource("life")
+
+[node name="Player" parent="." instance=ExtResource("player")]
+position = Vector2(560, 905)
+
+[node name="PlayerFX" type="Node2D" parent="."]
+script = ExtResource("playerfx")
+
+[node name="Pollen" type="GPUParticles2D" parent="."]
+z_index = 5
+material = SubResource("AddBlend")
+amount = 45
+process_material = SubResource("PollenProcess")
+texture = SubResource("DotTexture")
+lifetime = 12.0
+preprocess = 12.0
+local_coords = false
+visibility_rect = Rect2(-1400, -800, 2800, 1600)
+
+[node name="Foreground" type="ParallaxBackground" parent="."]
+layer = 5
+
+[node name="Grass" type="ParallaxLayer" parent="Foreground"]
+z_index = 10
+motion_scale = Vector2(1.3, 1)
+motion_offset = Vector2(0, 200)
+motion_mirroring = Vector2(1920, 0)
+
+[node name="Sprite2D" type="Sprite2D" parent="Foreground/Grass"]
+material = SubResource("SwayMat")
+texture = ExtResource("grass")
+centered = false
+
+[node name="Music" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("bgm")
+script = ExtResource("music")
+
+[node name="HeatHaze" type="CanvasLayer" parent="."]
+layer = 4
+
+[node name="Copy" type="BackBufferCopy" parent="HeatHaze"]
+copy_mode = 2
+
+[node name="Band" type="ColorRect" parent="HeatHaze"]
+material = SubResource("HazeMat")
+offset_top = 760.0
+offset_right = 1920.0
+offset_bottom = 910.0
+mouse_filter = 2
+
+[node name="PostFX" type="CanvasLayer" parent="."]
+layer = 20
+
+[node name="Copy" type="BackBufferCopy" parent="PostFX"]
+copy_mode = 2
+
+[node name="ColorGrade" type="ColorRect" parent="PostFX"]
+material = SubResource("GradeMat")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2

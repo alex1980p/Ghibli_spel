@@ -1,0 +1,128 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://player.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player_hd/player_idle_01.png" id="idle_1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player_hd/player_idle_02.png" id="idle_2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player_hd/player_idle_03.png" id="idle_3"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player_hd/player_idle_04.png" id="idle_4"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player_hd/player_idle_05.png" id="idle_5"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player_hd/player_idle_06.png" id="idle_6"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player_hd/player_idle_07.png" id="idle_7"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player_hd/player_idle_08.png" id="idle_8"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player_hd/player_idle_09.png" id="idle_9"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player_hd/player_idle_10.png" id="idle_10"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player_hd/player_idle_11.png" id="idle_11"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player_hd/player_idle_12.png" id="idle_12"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player_hd/player_walk_01.png" id="walk_1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player_hd/player_walk_02.png" id="walk_2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player_hd/player_walk_03.png" id="walk_3"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player_hd/player_walk_04.png" id="walk_4"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player_hd/player_walk_05.png" id="walk_5"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player_hd/player_walk_06.png" id="walk_6"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player_hd/player_walk_07.png" id="walk_7"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player_hd/player_walk_08.png" id="walk_8"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player_hd/player_run_01.png" id="run_1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player_hd/player_run_02.png" id="run_2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player_hd/player_run_03.png" id="run_3"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player_hd/player_run_04.png" id="run_4"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player_hd/player_run_05.png" id="run_5"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player_hd/player_run_06.png" id="run_6"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player_hd/player_run_07.png" id="run_7"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player_hd/player_run_08.png" id="run_8"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player_hd/player_jump_up_01.png" id="jump_up_1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player_hd/player_jump_up_02.png" id="jump_up_2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player_hd/player_jump_apex_01.png" id="jump_apex_1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player_hd/player_jump_apex_02.png" id="jump_apex_2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player_hd/player_fall_01.png" id="fall_1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player_hd/player_fall_02.png" id="fall_2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player_hd/player_land_01.png" id="land_1"]
+[ext_resource type="Shader" path="res://shaders/shadow_receiver.gdshader" id="receiver"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_player"]
+animations = [{
+"frames": [{"duration": 1.0, "texture": ExtResource("idle_1")}, {"duration": 1.0, "texture": ExtResource("idle_2")}, {"duration": 1.0, "texture": ExtResource("idle_3")}, {"duration": 1.0, "texture": ExtResource("idle_4")}, {"duration": 1.0, "texture": ExtResource("idle_5")}, {"duration": 1.0, "texture": ExtResource("idle_6")}, {"duration": 1.0, "texture": ExtResource("idle_7")}, {"duration": 1.0, "texture": ExtResource("idle_8")}, {"duration": 1.0, "texture": ExtResource("idle_9")}, {"duration": 1.0, "texture": ExtResource("idle_10")}, {"duration": 1.0, "texture": ExtResource("idle_11")}, {"duration": 1.0, "texture": ExtResource("idle_12")}],
+"loop": true,
+"name": &"idle",
+"speed": 8.0
+}, {
+"frames": [{"duration": 1.0, "texture": ExtResource("walk_1")}, {"duration": 1.0, "texture": ExtResource("walk_2")}, {"duration": 1.0, "texture": ExtResource("walk_3")}, {"duration": 1.0, "texture": ExtResource("walk_4")}, {"duration": 1.0, "texture": ExtResource("walk_5")}, {"duration": 1.0, "texture": ExtResource("walk_6")}, {"duration": 1.0, "texture": ExtResource("walk_7")}, {"duration": 1.0, "texture": ExtResource("walk_8")}],
+"loop": true,
+"name": &"walk",
+"speed": 13.0
+}, {
+"frames": [{"duration": 1.0, "texture": ExtResource("run_1")}, {"duration": 1.0, "texture": ExtResource("run_2")}, {"duration": 1.0, "texture": ExtResource("run_3")}, {"duration": 1.0, "texture": ExtResource("run_4")}, {"duration": 1.0, "texture": ExtResource("run_5")}, {"duration": 1.0, "texture": ExtResource("run_6")}, {"duration": 1.0, "texture": ExtResource("run_7")}, {"duration": 1.0, "texture": ExtResource("run_8")}],
+"loop": true,
+"name": &"run",
+"speed": 14.0
+}, {
+"frames": [{"duration": 1.0, "texture": ExtResource("jump_up_1")}, {"duration": 1.0, "texture": ExtResource("jump_up_2")}],
+"loop": true,
+"name": &"jump_up",
+"speed": 10.0
+}, {
+"frames": [{"duration": 1.0, "texture": ExtResource("jump_apex_1")}, {"duration": 1.0, "texture": ExtResource("jump_apex_2")}],
+"loop": true,
+"name": &"jump_apex",
+"speed": 10.0
+}, {
+"frames": [{"duration": 1.0, "texture": ExtResource("fall_1")}, {"duration": 1.0, "texture": ExtResource("fall_2")}],
+"loop": true,
+"name": &"fall",
+"speed": 12.0
+}, {
+"frames": [{"duration": 1.0, "texture": ExtResource("land_1")}],
+"loop": false,
+"name": &"land",
+"speed": 10.0
+}]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_player"]
+radius = 31.0
+height = 225.0
+
+[sub_resource type="Gradient" id="ShadowGrad"]
+offsets = PackedFloat32Array(0, 0.55, 1)
+colors = PackedColorArray(0.05, 0.09, 0.16, 0.55, 0.05, 0.09, 0.16, 0.3, 0.05, 0.09, 0.16, 0)
+
+[sub_resource type="GradientTexture2D" id="ShadowTex"]
+gradient = SubResource("ShadowGrad")
+width = 64
+height = 64
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="ShaderMaterial" id="PlayerShadowMat"]
+shader = ExtResource("receiver")
+shader_parameter/shadow_amount = 1.0
+shader_parameter/shadow_drift = 70.0
+shader_parameter/ground_y = 905.0
+
+[node name="Player" type="CharacterBody2D"]
+z_index = 0
+script = ExtResource("script")
+
+[node name="Shadow" type="Sprite2D" parent="."]
+top_level = true
+texture = SubResource("ShadowTex")
+scale = Vector2(4.45, 0.55)
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+material = SubResource("PlayerShadowMat")
+scale = Vector2(0.8733, 0.8733)
+sprite_frames = SubResource("SpriteFrames_player")
+animation = &"idle"
+autoplay = "idle"
+offset = Vector2(-6.7, -54.5)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -113)
+shape = SubResource("CapsuleShape2D_player")
+
+[node name="Camera2D" type="Camera2D" parent="."]
+limit_left = 0
+limit_top = 0
+limit_right = 16000
+limit_bottom = 1080
+position_smoothing_enabled = true
+position_smoothing_speed = 4.0

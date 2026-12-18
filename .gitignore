@@ -1,0 +1,12 @@
+# Godots cache (återskapas vid import)
+.godot/
+.import/
+.DS_Store
+*.blend1
+blender/__pycache__/
+__pycache__/
+export/
+build/
+_autotest/
+# Förhandsinspelningar (stora GIF:ar, bara lokala)
+docs/*.gif
