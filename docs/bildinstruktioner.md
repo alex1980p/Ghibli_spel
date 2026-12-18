@@ -4,6 +4,12 @@ Promptar för de nya målade lagren i spelet. Alla bilder måste ha **samma ljus
 
 Promptarna är på engelska eftersom bildgeneratorer i regel förstår engelska bäst. Förklaringarna är på svenska.
 
+> **Så blev det (december 2026):** bilderna gjordes i Gemini och kom som 1344×756 JPG.
+> JPG och 16:9 fungerar bra (magentakanten blir bara lite mjukare). Lägg nya bilder i
+> `assets/raw/` – filnamnen behöver inte stämma, de identifieras och döps om vid bearbetningen.
+> `python3 scripts/process_raw.py` frilägger, skalar och gör dem sömlösa till `assets/sprites/v2/`.
+> Spara inte om JPG-filerna (varje sparning försämrar kanterna).
+
 > Använd referensbilden (KusArt) bara som stämningsreferens. Skriv inte in konstnärs- eller studionamn i promptarna. Beskriv egenskaperna i stället (det gör stilblocket), så att bilderna blir dina egna.
 
 ---
@@ -155,6 +161,6 @@ Förslag på `[OBJEKT]`:
 - [ ] Ingen rosa eller lila i själva motivet
 - [ ] Vägen är **vågrät** och den vita linjen ligger cirka 93 % ner i bilden
 - [ ] Ingen text och inga vattenstämplar
-- [ ] Spara som `.jpg` i `assets/sprites/` med filnamnen ovan
+- [ ] Lägg bilderna (JPG eller PNG) i `assets/raw/` – exakta filnamn behövs inte
 
 När bilderna ligger på plats frilägger, skalar och gör jag dem sömlösa, och sätter in dem i banan med rätt parallaxdjup. Jag justerar också marknivån efter vägen.
