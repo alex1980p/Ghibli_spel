@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://ambient_life.gd" id="life"]
 [ext_resource type="Script" path="res://player_fx.gd" id="playerfx"]
 [ext_resource type="Script" path="res://music.gd" id="music"]
+[ext_resource type="Script" path="res://touch_controls.gd" id="touch"]
 [ext_resource type="AudioStream" path="res://audio/Flying Downhill 2.mp3" id="bgm"]
 [ext_resource type="Texture2D" path="res://assets/sprites/v2/bg_sky.png" id="sky"]
 [ext_resource type="Texture2D" path="res://assets/sprites/v2/clouds/cloud_a.png" id="cloud_a"]
@@ -1104,6 +1105,9 @@ offset_top = 760.0
 offset_right = 1920.0
 offset_bottom = 910.0
 mouse_filter = 2
+
+[node name="TouchControls" type="CanvasLayer" parent="."]
+script = ExtResource("touch")
 
 [node name="PostFX" type="CanvasLayer" parent="."]
 layer = 20

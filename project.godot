@@ -16,13 +16,14 @@ window/size/viewport_height=1080
 window/size/window_width_override=1600
 window/size/window_height_override=900
 window/stretch/mode="canvas_items"
-window/stretch/aspect="expand"
+window/stretch/aspect="keep_height"
 window/handheld/orientation=0
 
 [rendering]
 
 textures/canvas_textures/default_texture_filter=1
 viewport/hdr_2d=true
+viewport/hdr_2d.web=false
 
 [shader_globals]
 

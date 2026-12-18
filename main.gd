@@ -33,6 +33,7 @@ var _light_energy := 1.0
 
 
 func _ready() -> void:
+	preload("res://device.gd").apply(self)
 	_light_energy = vending_light.energy
 	# Moln längre fram (större) driver lite snabbare än de mindre/avlägsna.
 	for layer_name: String in CLOUD_DRIFT:
