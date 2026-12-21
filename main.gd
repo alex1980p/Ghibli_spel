@@ -1,7 +1,8 @@
 extends Node2D
 ## Banan: håller ihop kamera, parallax-effekter och atmosfär.
 
-const LEVEL_END := 16000.0
+const LEVEL_END := 17300.0
+const CAMERA_RISE := 420
 
 @export var cloud_drift_speed := 10.0  ## basfart för molnen (px/s); varje moln får egen fart
 const CLOUD_SPAN := 3840.0  ## samma som molnlagrens motion_mirroring
@@ -44,7 +45,9 @@ func _ready() -> void:
 	var cam: Camera2D = player.get_node("Camera2D")
 	cam.limit_left = 0
 	cam.limit_right = int(LEVEL_END)
-	cam.limit_top = 0
+	# Kameran står still i höjdled på marken, taken och i kronorna, men lyfter
+	# med vid höga hopp och glid (den sitter en bit under spelaren, se player.tscn).
+	cam.limit_top = -CAMERA_RISE
 	cam.limit_bottom = 1080
 	cam.reset_smoothing()
 

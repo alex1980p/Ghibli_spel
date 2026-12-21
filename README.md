@@ -14,9 +14,17 @@ Hoppa från buskar till automater, upp på taken och in i trädkronorna.
 |-|-|-|
 | Gå | ← → eller A D | ◀ ▶ (vänster tumme) |
 | Hoppa | Mellanslag, W, ↑ eller Z | Stora pilen (höger tumme) |
-| Spring | Håll Shift eller X | » slår av/på |
+| Spring | Håll Shift eller X | Springknappen slår av/på |
+| Glid | Tryck hopp igen i luften och håll in | Samma på hoppknappen |
+| Paus | Esc eller P | Knappen uppe till höger |
 
 Håll inne hoppet för ett högre hopp. Handkontroll fungerar också.
+
+## Storyn
+
+Bussen kommer aldrig. Hana går till fots mot mormors sommarfest, fem hållplatser bort,
+och samlar upp vindklockorna som stormen spridit längs vägen. Kapitel 1 är klart;
+byn, floden, skogen och festen kommer.
 
 ## Det här finns i spelet
 

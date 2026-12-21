@@ -36,6 +36,10 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/player_hd/player_fall_01.png" id="fall_1"]
 [ext_resource type="Texture2D" path="res://assets/sprites/player_hd/player_fall_02.png" id="fall_2"]
 [ext_resource type="Texture2D" path="res://assets/sprites/player_hd/player_land_01.png" id="land_1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player_hd/player_glide_01.png" id="glide_1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player_hd/player_glide_02.png" id="glide_2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player_hd/player_glide_03.png" id="glide_3"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player_hd/player_glide_04.png" id="glide_4"]
 [ext_resource type="Shader" path="res://shaders/shadow_receiver.gdshader" id="receiver"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_player"]
@@ -74,6 +78,11 @@ animations = [{
 "loop": false,
 "name": &"land",
 "speed": 10.0
+}, {
+"frames": [{"duration": 1.0, "texture": ExtResource("glide_1")}, {"duration": 1.0, "texture": ExtResource("glide_2")}, {"duration": 1.0, "texture": ExtResource("glide_3")}, {"duration": 1.0, "texture": ExtResource("glide_4")}],
+"loop": true,
+"name": &"glide",
+"speed": 7.0
 }]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_player"]
@@ -120,9 +129,10 @@ position = Vector2(0, -113)
 shape = SubResource("CapsuleShape2D_player")
 
 [node name="Camera2D" type="Camera2D" parent="."]
+position = Vector2(0, 260)
 limit_left = 0
 limit_top = 0
-limit_right = 16000
+limit_right = 17300
 limit_bottom = 1080
 position_smoothing_enabled = true
 position_smoothing_speed = 4.0

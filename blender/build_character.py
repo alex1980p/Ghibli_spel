@@ -24,6 +24,12 @@ argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 SIZE = int(argv[argv.index("--size") + 1]) if "--size" in argv else 128
 OUT = Path(argv[argv.index("--out") + 1]) if "--out" in argv else ROOT / "assets" / "sprites"
 OUT.mkdir(parents=True, exist_ok=True)
+# --only glide,fall  renderar bara de namngivna animationerna.
+ONLY = set(argv[argv.index("--only") + 1].split(",")) if "--only" in argv else None
+
+
+def wanted(name):
+    return ONLY is None or name in ONLY
 
 D = math.radians
 # Sen eftermiddag: svalt blått himmelsljus som omgivning, låg varm sol bakifrån.
@@ -145,7 +151,7 @@ for side, (thigh, knee) in legs.items():
 MR, MC = 12, 11  # rader (uppifrån och ned) x kolumner (runt ryggen)
 
 
-def mantle_coords(t, lift, amp, length=0.95):
+def mantle_coords(t, lift, amp, length=0.95, sail=0.1):
     co = []
     dx, dz = -math.sin(lift), -math.cos(lift)
     nx, nz = dz, -dx
@@ -157,7 +163,7 @@ def mantle_coords(t, lift, amp, length=0.95):
             tx, ty, tz = -0.03 - 0.13 * math.cos(phi), 0.2 * math.sin(phi), 1.43
             s = v * length
             wave = amp * v ** 1.2 * math.sin(2 * math.pi * (1.1 * v - t) + 2.2 * u)
-            billow = 0.1 * math.sin(math.pi * v) * math.cos(phi)
+            billow = sail * math.sin(math.pi * v) * math.cos(phi)
             off = wave + billow
             x = tx + dx * s + nx * off
             z = tz + dz * s + nz * off
@@ -179,8 +185,8 @@ mantle = part("Mantle", bm, "kimono", torso, thickness=0.014)
 skirt_base = [v.co.copy() for v in skirt.data.vertices]
 
 
-def set_mantle(t, lift, amp):
-    flat = [c for p in mantle_coords(t, lift, amp) for c in p]
+def set_mantle(t, lift, amp, length=0.95, sail=0.1):
+    flat = [c for p in mantle_coords(t, lift, amp, length, sail) for c in p]
     mantle.data.vertices.foreach_set("co", flat)
     mantle.data.update()
 
@@ -254,7 +260,7 @@ def stride(p, thigh_amp, knee_lo, knee_hi):
 
 # Stillastående, 12 bildrutor: lugn andning (bröstkorg och axlar), en aning
 # viktförskjutning, och manteln/kjolen/håret rör sig i en mjuk vind.
-for i in range(12):
+for i in range(12 if wanted("idle") else 0):
     p = i / 12
     s = math.sin(TAU * p)
     s2 = math.sin(TAU * p * 2 + 0.6)
@@ -266,7 +272,7 @@ for i in range(12):
     render(OUT / f"player_idle_{i + 1:02d}.png")
 
 # Lugn löpning/joggning (gångfart), 8 bildrutor: kortare steg, lätt framåtlutning.
-for i in range(8):
+for i in range(8 if wanted("walk") else 0):
     p = i / 8
     c2 = math.cos(2 * TAU * p)
     pose(lean=7 + 1.5 * c2, bob=0.022 * (1 - c2) / 2, near_arm=(22 * math.cos(TAU * p), -35),
@@ -277,7 +283,7 @@ for i in range(8):
     render(OUT / f"player_walk_{i + 1:02d}.png")
 
 # Spring, 8 bildrutor: djup framåtlutning, långa kliv, manteln fladdrar nästan vågrätt.
-for i in range(8):
+for i in range(8 if wanted("run") else 0):
     p = i / 8
     c2 = math.cos(2 * TAU * p)
     pose(lean=14 + 2 * c2, bob=0.045 * (1 - c2) / 2, near_arm=(36 * math.cos(TAU * p), -55),
@@ -304,6 +310,8 @@ AIR = {
                  mantle=(38, 0.09), skirt=(0.12, 0.03, 1.0)),
 }
 for name, a in AIR.items():
+    if not wanted(name):
+        continue
     frames = 1 if name == "land" else 2
     for k in range(frames):
         t = k / 2
@@ -314,6 +322,18 @@ for name, a in AIR.items():
         set_mantle(t, D(a["mantle"][0] + 4 * wob), a["mantle"][1])
         set_skirt(t, *a["skirt"])
         render(OUT / f"player_{name}_{k + 1:02d}.png")
+
+# Glidflyg, 4 bildrutor: kroppen lutar framåt, armarna håller kappan utspänd
+# bakom ryggen som ett segel som fångar vinden; benen hänger bakåt.
+for i in range(4 if wanted("glide") else 0):
+    p = i / 4
+    s = math.sin(TAU * p)
+    pose(lean=6 + 1.0 * s, bob=0.0, near_arm=(-128 + 4 * s, -8), far_arm=(-118 - 4 * s, -14),
+         legs_rot=((10 + 4 * s, 34), (24 - 4 * s, 52)), hair=80 + 6 * s, head_tilt=-4,
+         hat_tilt=-4, sword_tilt=3 * s)
+    set_mantle(p, D(108 + 3 * s), 0.06, length=0.95, sail=0.34)
+    set_skirt(p, -0.02, 0.05, hem=0.84)
+    render(OUT / f"player_glide_{i + 1:02d}.png")
 
 # Spara en .blend i vilopose för vidare arbete.
 pose(near_arm=(0, -6), hair=12)

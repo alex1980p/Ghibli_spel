@@ -41,6 +41,7 @@ Z = {"tree": -2}
 # (spelaren når ~415 px gående och ~490 px springande).
 SHELTER = (250, 0.75)
 VENDING = (1150, 0.38)
+LEVEL_END = 17300
 LEVEL = [
     ("BushStart", "bush2", 60, 0.6, False, False),
     # Start: buske -> automat -> busskurens tak, och vidare upp i trädet.
@@ -64,17 +65,19 @@ LEVEL = [
     ("VendingD", "vending", 9500, 0.38, False, True),
     ("TreeD", "tree", 9700, 0.82, False, True),
     ("BushD2", "bush3", 10600, 0.6, True, False),
+    # Glidluckan: öppen väg efter träd D där vindklocka 2 svävar högt upp.
+    # Ingen avsats ligger så nära att den nås med ett vanligt hopp.
     # E: två buskar, två automater i rad, träd.
-    ("BushE", "bush2", 11500, 0.6, False, True),
-    ("BushE2", "bush3", 11800, 0.75, False, True),
-    ("VendingE", "vending", 12300, 0.38, False, True),
-    ("VendingE2", "vending", 12480, 0.38, False, True),
-    ("TreeE", "tree", 12700, 0.82, False, True),
+    ("BushE", "bush2", 12650, 0.6, False, True),
+    ("BushE2", "bush3", 12950, 0.75, False, True),
+    ("VendingE", "vending", 13400, 0.38, False, True),
+    ("VendingE2", "vending", 13580, 0.38, False, True),
+    ("TreeE", "tree", 13800, 0.82, False, True),
     # Slut: hållplatsen vid målet.
-    ("BushF", "bush1", 14000, 0.7, False, True),
-    ("VendingF", "vending", 14300, 0.38, False, True),
-    ("EndShelter", "shelter", 14530, 0.75, False, True),
-    ("BushF2", "bush2", 15500, 0.6, True, False),
+    ("BushF", "bush1", 15100, 0.7, False, True),
+    ("VendingF", "vending", 15400, 0.38, False, True),
+    ("EndShelter", "shelter", 15630, 0.75, False, True),
+    ("BushF2", "bush2", 16800, 0.6, True, False),
 ]
 
 
@@ -165,6 +168,72 @@ shape = SubResource("{n}Shape")
 one_way_collision = true
 ''' for (n, cx, y, w) in LEDGES)
 
+# ---------------------------------------------------------------- spelinnehåll
+# Hållplatsskyltar = kontrollpunkter (x, namn, aktiv från början).
+STOPS = [(200, "Risfälten", True), (4300, "Tegelbruket", False), (6120, "Gamla skolan", False),
+         (10950, "Lönnbacken", False), (16520, "Byvägen", False)]
+STOP_Y = 850
+GOAL_X = 16580          # kapitlet är klart när spelaren passerar hit
+# Vindklockor: (x, y, gömd i lövverk?). Se docs/speldesign.md.
+# 1: syns från start, nås från busskurens tak (klättra).
+# 2: högt i luften mellan träd C och D – kräver glidflyg från trädkronan.
+# 3: gömd i krona E, syns bara som glimtar och hörs.
+CHIMES = [(110, 150, False), (11700, 110, False), (14430, 190, True)]
+
+
+def ledge_named(prefix):
+    return [l for l in LEDGES if l[0].startswith(prefix)][0]
+
+
+def seed_points():
+    pts = []
+    # Några på marken vid starten, för att lära ut att de plockas.
+    pts += [(780 + 95 * i, 830) for i in range(4)]
+    # Längs alla gåbara avsatser (lönar sig att klättra).
+    for (n, cx, y, w) in LEDGES:
+        k = max(2, min(5, int(w // 115)))
+        pts += [(cx - (k - 1) * 55 + i * 110, y - 85) for i in range(k)]
+    # Hoppbågar över vägen mellan klustren.
+    import math
+    for x0 in [2250, 4850, 8350, 14650]:
+        pts += [(x0 + i * 120, 830 - 300 * math.sin(math.pi * i / 4)) for i in range(5)]
+    # Glidstråk efter klocka 2, ner mot buskarna.
+    pts += GLIDE_TRAIL
+    return pts
+
+
+GLIDE_TRAIL = [(11860, 170), (12010, 240), (12160, 310), (12310, 380)]
+
+
+def gameplay_nodes():
+    out = '[node name="Gameplay" type="Node2D" parent="."]\n\n[node name="Stops" type="Node2D" parent="Gameplay"]\n\n'
+    for k, (x, name, active) in enumerate(STOPS):
+        out += f'''[node name="Stop{k + 1}" type="Node2D" parent="Gameplay/Stops"]
+position = Vector2({x}, {STOP_Y})
+script = ExtResource("stop")
+stop_name = "{name}"
+active = {str(active).lower()}
+
+'''
+    out += '[node name="Chimes" type="Node2D" parent="Gameplay"]\n\n'
+    for k, (x, y, hidden) in enumerate(CHIMES):
+        out += f'''[node name="Chime{k + 1}" type="Node2D" parent="Gameplay/Chimes"]
+position = Vector2({x}, {y})
+script = ExtResource("chime")
+index = {k}
+hidden_in_foliage = {str(hidden).lower()}
+
+'''
+    pts = ", ".join(f"{x:.0f}, {y:.0f}" for x, y in seed_points())
+    out += f'''[node name="Seeds" type="Node2D" parent="Gameplay"]
+z_index = 1
+script = ExtResource("seeds")
+points = PackedVector2Array({pts})
+
+'''
+    return out
+
+
 sh_x, sh_s = SHELTER
 v_x, v_s = VENDING
 SHELTER_TOP = VERGE_Y + 3 - round(TEX_H["shelter"] * sh_s)
@@ -188,7 +257,7 @@ centered = false
 flip_h = {str(f).lower()}
 ''' for k, (t, x, y, sx, sy, f, a) in enumerate(cfg["clouds"]))
     return f'''[node name="{name}" type="ParallaxLayer" parent="Background"]
-motion_scale = Vector2({cfg["speed"]}, 1)
+motion_scale = Vector2({cfg["speed"]}, 0.1)
 motion_mirroring = Vector2(3840, 0)
 
 {nodes}'''
@@ -321,10 +390,14 @@ mouse_filter = 2
 '''
 
 
+# Hur mycket varje lager följer kameran i höjdled (när den lyfter vid höga hopp).
+Y_MOTION = {"Sky": 0.04, "Mountains": 0.2, "Treeline": 0.4, "Ricefields": 0.6, "Road": 1.0}
+
+
 def layer(name, scale, tex, pos="Vector2(0, 0)"):
     mat = f'material = SubResource("{name}Depth")\n' if name in DEPTH else ""
     return f'''[node name="{name}" type="ParallaxLayer" parent="Background"]
-motion_scale = Vector2({scale}, 1)
+motion_scale = Vector2({scale}, {Y_MOTION[name]})
 motion_mirroring = Vector2(1920, 0)
 
 [node name="Sprite2D" type="Sprite2D" parent="Background/{name}"]
@@ -355,6 +428,11 @@ s = f'''[gd_scene format=3]
 [ext_resource type="Script" path="res://player_fx.gd" id="playerfx"]
 [ext_resource type="Script" path="res://music.gd" id="music"]
 [ext_resource type="Script" path="res://touch_controls.gd" id="touch"]
+[ext_resource type="Script" path="res://gameplay/flow.gd" id="flow"]
+[ext_resource type="Script" path="res://gameplay/seeds.gd" id="seeds"]
+[ext_resource type="Script" path="res://gameplay/chime.gd" id="chime"]
+[ext_resource type="Script" path="res://gameplay/checkpoint.gd" id="stop"]
+[ext_resource type="Script" path="res://gameplay/companion.gd" id="companion"]
 [ext_resource type="AudioStream" path="res://audio/Flying Downhill 2.mp3" id="bgm"]
 [ext_resource type="Texture2D" path="res://assets/sprites/v2/bg_sky.png" id="sky"]
 [ext_resource type="Texture2D" path="res://assets/sprites/v2/clouds/cloud_a.png" id="cloud_a"]
@@ -555,13 +633,13 @@ shape = SubResource("GroundShape")
 shape = SubResource("LeftWallShape")
 
 [node name="RightWall" type="CollisionShape2D" parent="Ground"]
-position = Vector2(16000, 0)
+position = Vector2({LEVEL_END}, 0)
 shape = SubResource("RightWallShape")
 
 [node name="Ledges" type="Node2D" parent="."]
 
 {ledge_nodes}
-[node name="AmbientLife" type="Node2D" parent="."]
+{gameplay_nodes()}[node name="AmbientLife" type="Node2D" parent="."]
 script = ExtResource("life")
 
 [node name="Player" parent="." instance=ExtResource("player")]
@@ -569,6 +647,9 @@ position = Vector2(560, {GROUND_Y})
 
 [node name="PlayerFX" type="Node2D" parent="."]
 script = ExtResource("playerfx")
+
+[node name="Companion" type="Node2D" parent="Gameplay"]
+script = ExtResource("companion")
 
 [node name="Pollen" type="GPUParticles2D" parent="."]
 z_index = 5
@@ -629,6 +710,12 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
+
+[node name="Flow" type="Node" parent="."]
+script = ExtResource("flow")
+chapter_id = "kap1"
+ground_y = {GROUND_Y}.0
+goal_x = {GOAL_X}.0
 '''
 import pathlib
 pathlib.Path(__file__).resolve().parent.parent.joinpath('main.tscn').write_text(s)

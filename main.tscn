@@ -6,6 +6,11 @@
 [ext_resource type="Script" path="res://player_fx.gd" id="playerfx"]
 [ext_resource type="Script" path="res://music.gd" id="music"]
 [ext_resource type="Script" path="res://touch_controls.gd" id="touch"]
+[ext_resource type="Script" path="res://gameplay/flow.gd" id="flow"]
+[ext_resource type="Script" path="res://gameplay/seeds.gd" id="seeds"]
+[ext_resource type="Script" path="res://gameplay/chime.gd" id="chime"]
+[ext_resource type="Script" path="res://gameplay/checkpoint.gd" id="stop"]
+[ext_resource type="Script" path="res://gameplay/companion.gd" id="companion"]
 [ext_resource type="AudioStream" path="res://audio/Flying Downhill 2.mp3" id="bgm"]
 [ext_resource type="Texture2D" path="res://assets/sprites/v2/bg_sky.png" id="sky"]
 [ext_resource type="Texture2D" path="res://assets/sprites/v2/clouds/cloud_a.png" id="cloud_a"]
@@ -221,7 +226,7 @@ shader_parameter/ground_y = 860.0
 
 [sub_resource type="ShaderMaterial" id="Dapple_TreeE"]
 shader = ExtResource("dapple")
-shader_parameter/tree_x = 13187.5
+shader_parameter/tree_x = 14287.5
 shader_parameter/ground_y = 860.0
 
 
@@ -383,7 +388,7 @@ environment = SubResource("Env")
 [node name="Background" type="ParallaxBackground" parent="."]
 
 [node name="Sky" type="ParallaxLayer" parent="Background"]
-motion_scale = Vector2(0.02, 1)
+motion_scale = Vector2(0.02, 0.04)
 motion_mirroring = Vector2(1920, 0)
 
 [node name="Sprite2D" type="Sprite2D" parent="Background/Sky"]
@@ -392,7 +397,7 @@ texture = ExtResource("sky")
 centered = false
 
 [node name="CloudsFar" type="ParallaxLayer" parent="Background"]
-motion_scale = Vector2(0.04, 1)
+motion_scale = Vector2(0.04, 0.1)
 motion_mirroring = Vector2(3840, 0)
 
 [node name="Cloud1" type="Sprite2D" parent="Background/CloudsFar"]
@@ -441,7 +446,7 @@ centered = false
 flip_h = false
 
 [node name="Mountains" type="ParallaxLayer" parent="Background"]
-motion_scale = Vector2(0.12, 1)
+motion_scale = Vector2(0.12, 0.2)
 motion_mirroring = Vector2(1920, 0)
 
 [node name="Sprite2D" type="Sprite2D" parent="Background/Mountains"]
@@ -464,7 +469,7 @@ expand_mode = 1
 mouse_filter = 2
 
 [node name="CloudsNear" type="ParallaxLayer" parent="Background"]
-motion_scale = Vector2(0.2, 1)
+motion_scale = Vector2(0.2, 0.1)
 motion_mirroring = Vector2(3840, 0)
 
 [node name="Cloud1" type="Sprite2D" parent="Background/CloudsNear"]
@@ -511,7 +516,7 @@ offset_bottom = 1080.0
 mouse_filter = 2
 
 [node name="Treeline" type="ParallaxLayer" parent="Background"]
-motion_scale = Vector2(0.3, 1)
+motion_scale = Vector2(0.3, 0.4)
 motion_mirroring = Vector2(1920, 0)
 
 [node name="Sprite2D" type="Sprite2D" parent="Background/Treeline"]
@@ -534,7 +539,7 @@ expand_mode = 1
 mouse_filter = 2
 
 [node name="Ricefields" type="ParallaxLayer" parent="Background"]
-motion_scale = Vector2(0.5, 1)
+motion_scale = Vector2(0.5, 0.6)
 motion_mirroring = Vector2(1920, 0)
 
 [node name="Sprite2D" type="Sprite2D" parent="Background/Ricefields"]
@@ -544,7 +549,7 @@ texture = ExtResource("rice")
 centered = false
 
 [node name="Road" type="ParallaxLayer" parent="Background"]
-motion_scale = Vector2(1.0, 1)
+motion_scale = Vector2(1.0, 1.0)
 motion_mirroring = Vector2(1920, 0)
 
 [node name="Sprite2D" type="Sprite2D" parent="Background/Road"]
@@ -590,9 +595,9 @@ mouse_filter = 2
 
 [node name="TreeE" type="ColorRect" parent="Dapples"]
 material = SubResource("Dapple_TreeE")
-offset_left = 12779.0
+offset_left = 13879.0
 offset_top = 778.0
-offset_right = 13676.0
+offset_right = 14776.0
 offset_bottom = 952.0
 mouse_filter = 2
 
@@ -763,7 +768,7 @@ flip_h = true
 [node name="BushE" type="Sprite2D" parent="Scenery"]
 material = SubResource("Foliage_bush")
 z_index = -1
-position = Vector2(11500, 679)
+position = Vector2(12650, 679)
 scale = Vector2(0.6, 0.6)
 texture = ExtResource("bush2")
 centered = false
@@ -772,7 +777,7 @@ flip_h = false
 [node name="BushE2" type="Sprite2D" parent="Scenery"]
 material = SubResource("Foliage_bush")
 z_index = -1
-position = Vector2(11800, 663)
+position = Vector2(12950, 663)
 scale = Vector2(0.75, 0.75)
 texture = ExtResource("bush3")
 centered = false
@@ -781,7 +786,7 @@ flip_h = false
 [node name="VendingE" type="Sprite2D" parent="Scenery"]
 material = SubResource("ShadowProp")
 z_index = -1
-position = Vector2(12300, 516)
+position = Vector2(13400, 516)
 scale = Vector2(0.38, 0.38)
 texture = ExtResource("vending")
 centered = false
@@ -790,7 +795,7 @@ flip_h = false
 [node name="VendingE2" type="Sprite2D" parent="Scenery"]
 material = SubResource("ShadowProp")
 z_index = -1
-position = Vector2(12480, 516)
+position = Vector2(13580, 516)
 scale = Vector2(0.38, 0.38)
 texture = ExtResource("vending")
 centered = false
@@ -799,7 +804,7 @@ flip_h = false
 [node name="TreeE" type="Sprite2D" parent="Scenery"]
 material = SubResource("Foliage_tree")
 z_index = -2
-position = Vector2(12700, -25)
+position = Vector2(13800, -25)
 scale = Vector2(0.82, 0.82)
 texture = ExtResource("tree")
 centered = false
@@ -808,7 +813,7 @@ flip_h = false
 [node name="BushF" type="Sprite2D" parent="Scenery"]
 material = SubResource("Foliage_bush")
 z_index = -1
-position = Vector2(14000, 654)
+position = Vector2(15100, 654)
 scale = Vector2(0.7, 0.7)
 texture = ExtResource("bush1")
 centered = false
@@ -817,7 +822,7 @@ flip_h = false
 [node name="VendingF" type="Sprite2D" parent="Scenery"]
 material = SubResource("ShadowProp")
 z_index = -1
-position = Vector2(14300, 516)
+position = Vector2(15400, 516)
 scale = Vector2(0.38, 0.38)
 texture = ExtResource("vending")
 centered = false
@@ -826,7 +831,7 @@ flip_h = false
 [node name="EndShelter" type="Sprite2D" parent="Scenery"]
 material = SubResource("ShadowProp")
 z_index = -1
-position = Vector2(14530, 301)
+position = Vector2(15630, 301)
 scale = Vector2(0.75, 0.75)
 texture = ExtResource("shelter")
 centered = false
@@ -835,7 +840,7 @@ flip_h = false
 [node name="BushF2" type="Sprite2D" parent="Scenery"]
 material = SubResource("Foliage_bush")
 z_index = -1
-position = Vector2(15500, 679)
+position = Vector2(16800, 679)
 scale = Vector2(0.6, 0.6)
 texture = ExtResource("bush2")
 centered = false
@@ -874,7 +879,7 @@ shape = SubResource("GroundShape")
 shape = SubResource("LeftWallShape")
 
 [node name="RightWall" type="CollisionShape2D" parent="Ground"]
-position = Vector2(16000, 0)
+position = Vector2(17300, 0)
 shape = SubResource("RightWallShape")
 
 [node name="Ledges" type="Node2D" parent="."]
@@ -992,7 +997,7 @@ shape = SubResource("TreeDLedge1Shape")
 one_way_collision = true
 
 [node name="BushELedge1" type="StaticBody2D" parent="Ledges"]
-position = Vector2(11651, 699)
+position = Vector2(12801, 699)
 
 [node name="Shape" type="CollisionShape2D" parent="Ledges/BushELedge1"]
 position = Vector2(0, 10)
@@ -1000,7 +1005,7 @@ shape = SubResource("BushELedge1Shape")
 one_way_collision = true
 
 [node name="BushE2Ledge1" type="StaticBody2D" parent="Ledges"]
-position = Vector2(12033, 688)
+position = Vector2(13183, 688)
 
 [node name="Shape" type="CollisionShape2D" parent="Ledges/BushE2Ledge1"]
 position = Vector2(0, 10)
@@ -1008,7 +1013,7 @@ shape = SubResource("BushE2Ledge1Shape")
 one_way_collision = true
 
 [node name="VendingELedge1" type="StaticBody2D" parent="Ledges"]
-position = Vector2(12388, 520)
+position = Vector2(13488, 520)
 
 [node name="Shape" type="CollisionShape2D" parent="Ledges/VendingELedge1"]
 position = Vector2(0, 10)
@@ -1016,7 +1021,7 @@ shape = SubResource("VendingELedge1Shape")
 one_way_collision = true
 
 [node name="VendingE2Ledge1" type="StaticBody2D" parent="Ledges"]
-position = Vector2(12568, 520)
+position = Vector2(13668, 520)
 
 [node name="Shape" type="CollisionShape2D" parent="Ledges/VendingE2Ledge1"]
 position = Vector2(0, 10)
@@ -1024,7 +1029,7 @@ shape = SubResource("VendingE2Ledge1Shape")
 one_way_collision = true
 
 [node name="TreeELedge1" type="StaticBody2D" parent="Ledges"]
-position = Vector2(13163, 319)
+position = Vector2(14263, 319)
 
 [node name="Shape" type="CollisionShape2D" parent="Ledges/TreeELedge1"]
 position = Vector2(0, 10)
@@ -1032,7 +1037,7 @@ shape = SubResource("TreeELedge1Shape")
 one_way_collision = true
 
 [node name="BushFLedge1" type="StaticBody2D" parent="Ledges"]
-position = Vector2(14160, 678)
+position = Vector2(15260, 678)
 
 [node name="Shape" type="CollisionShape2D" parent="Ledges/BushFLedge1"]
 position = Vector2(0, 10)
@@ -1040,7 +1045,7 @@ shape = SubResource("BushFLedge1Shape")
 one_way_collision = true
 
 [node name="VendingFLedge1" type="StaticBody2D" parent="Ledges"]
-position = Vector2(14388, 520)
+position = Vector2(15488, 520)
 
 [node name="Shape" type="CollisionShape2D" parent="Ledges/VendingFLedge1"]
 position = Vector2(0, 10)
@@ -1048,12 +1053,71 @@ shape = SubResource("VendingFLedge1Shape")
 one_way_collision = true
 
 [node name="EndShelterLedge1" type="StaticBody2D" parent="Ledges"]
-position = Vector2(14946, 309)
+position = Vector2(16046, 309)
 
 [node name="Shape" type="CollisionShape2D" parent="Ledges/EndShelterLedge1"]
 position = Vector2(0, 10)
 shape = SubResource("EndShelterLedge1Shape")
 one_way_collision = true
+
+[node name="Gameplay" type="Node2D" parent="."]
+
+[node name="Stops" type="Node2D" parent="Gameplay"]
+
+[node name="Stop1" type="Node2D" parent="Gameplay/Stops"]
+position = Vector2(200, 850)
+script = ExtResource("stop")
+stop_name = "Risfälten"
+active = true
+
+[node name="Stop2" type="Node2D" parent="Gameplay/Stops"]
+position = Vector2(4300, 850)
+script = ExtResource("stop")
+stop_name = "Tegelbruket"
+active = false
+
+[node name="Stop3" type="Node2D" parent="Gameplay/Stops"]
+position = Vector2(6120, 850)
+script = ExtResource("stop")
+stop_name = "Gamla skolan"
+active = false
+
+[node name="Stop4" type="Node2D" parent="Gameplay/Stops"]
+position = Vector2(10950, 850)
+script = ExtResource("stop")
+stop_name = "Lönnbacken"
+active = false
+
+[node name="Stop5" type="Node2D" parent="Gameplay/Stops"]
+position = Vector2(16520, 850)
+script = ExtResource("stop")
+stop_name = "Byvägen"
+active = false
+
+[node name="Chimes" type="Node2D" parent="Gameplay"]
+
+[node name="Chime1" type="Node2D" parent="Gameplay/Chimes"]
+position = Vector2(110, 150)
+script = ExtResource("chime")
+index = 0
+hidden_in_foliage = false
+
+[node name="Chime2" type="Node2D" parent="Gameplay/Chimes"]
+position = Vector2(11700, 110)
+script = ExtResource("chime")
+index = 1
+hidden_in_foliage = false
+
+[node name="Chime3" type="Node2D" parent="Gameplay/Chimes"]
+position = Vector2(14430, 190)
+script = ExtResource("chime")
+index = 2
+hidden_in_foliage = true
+
+[node name="Seeds" type="Node2D" parent="Gameplay"]
+z_index = 1
+script = ExtResource("seeds")
+points = PackedVector2Array(780, 830, 875, 830, 970, 830, 1065, 830, 446, 224, 556, 224, 666, 224, 776, 224, 886, 224, 1183, 435, 1293, 435, 1435, 593, 1545, 593, 1743, 234, 1853, 234, 1963, 234, 2073, 234, 2183, 234, 3363, 611, 3473, 611, 3653, 435, 3763, 435, 3993, 234, 4103, 234, 4213, 234, 4323, 234, 4433, 234, 5721, 596, 5831, 596, 6033, 435, 6143, 435, 6426, 224, 6536, 224, 6646, 224, 6756, 224, 6866, 224, 7593, 234, 7703, 234, 7813, 234, 7923, 234, 8033, 234, 9305, 593, 9415, 593, 9533, 435, 9643, 435, 9943, 234, 10053, 234, 10163, 234, 10273, 234, 10383, 234, 12746, 614, 12856, 614, 13128, 604, 13238, 604, 13433, 435, 13543, 435, 13613, 435, 13723, 435, 14043, 234, 14153, 234, 14263, 234, 14373, 234, 14483, 234, 15205, 593, 15315, 593, 15433, 435, 15543, 435, 15826, 224, 15936, 224, 16046, 224, 16156, 224, 16266, 224, 2250, 830, 2370, 618, 2490, 530, 2610, 618, 2730, 830, 4850, 830, 4970, 618, 5090, 530, 5210, 618, 5330, 830, 8350, 830, 8470, 618, 8590, 530, 8710, 618, 8830, 830, 14650, 830, 14770, 618, 14890, 530, 15010, 618, 15130, 830, 11860, 170, 12010, 240, 12160, 310, 12310, 380)
 
 [node name="AmbientLife" type="Node2D" parent="."]
 script = ExtResource("life")
@@ -1063,6 +1127,9 @@ position = Vector2(560, 905)
 
 [node name="PlayerFX" type="Node2D" parent="."]
 script = ExtResource("playerfx")
+
+[node name="Companion" type="Node2D" parent="Gameplay"]
+script = ExtResource("companion")
 
 [node name="Pollen" type="GPUParticles2D" parent="."]
 z_index = 5
@@ -1123,3 +1190,9 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
+
+[node name="Flow" type="Node" parent="."]
+script = ExtResource("flow")
+chapter_id = "kap1"
+ground_y = 905.0
+goal_x = 16580.0

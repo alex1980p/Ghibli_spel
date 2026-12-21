@@ -30,7 +30,7 @@ func _ready() -> void:
 	_add("run", "", 100.0)
 	(_buttons.run as TouchScreenButton).pressed.connect(_toggle_run)
 	_rotate = Label.new()
-	_rotate.text = "Vrid telefonen ↻"
+	_rotate.text = "Vrid telefonen på tvären"
 	_rotate.add_theme_font_size_override("font_size", 96)
 	_rotate.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_rotate.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -69,6 +69,16 @@ func _layout() -> void:
 	(_buttons.run as Node2D).position = Vector2(size.x - m - 480.0, size.y - m - 115.0)
 	var window := DisplayServer.window_get_size()
 	(get_node("RotatePrompt") as Control).visible = window.y > window.x
+
+
+## Döljer knapparna under menyer och story (uppmaningen att vrida telefonen ligger kvar).
+func set_buttons_visible(on: bool) -> void:
+	_art.visible = on
+	for b: TouchScreenButton in _buttons.values():
+		b.visible = on
+	if not on:
+		for action in ["move_left", "move_right", "jump"]:
+			Input.action_release(action)
 
 
 func _toggle_run() -> void:

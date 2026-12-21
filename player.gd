@@ -7,6 +7,8 @@ extends CharacterBody2D
 ## - Coyote time (kan hoppa en kort stund efter att ha gått över en kant)
 ##   och hoppbuffert (ett tryck strax före landning räknas).
 ## - Håll Shift (eller X / gamepad-knapp) för att springa snabbare.
+## - Glidflyg: tryck hopp igen i luften och håll in, så vecklas kappan ut som ett
+##   segel. Fallet bromsas och vindbyarna bär henne framåt.
 
 ## Händelser som miljön reagerar på (damm, buskar som gungar, löv som yr).
 ## surface är kroppen spelaren står/landar på (marken, en avsats …) eller null.
@@ -14,6 +16,7 @@ signal landed(pos: Vector2, impact: float, surface: Object)
 signal jumped(pos: Vector2, surface: Object)
 signal skidded(pos: Vector2, dir: float)
 signal footstep(pos: Vector2, speed: float)
+signal glide_changed(active: bool)
 
 @export_group("Rörelse")
 @export var walk_speed := 734.0
@@ -33,6 +36,12 @@ signal footstep(pos: Vector2, speed: float)
 @export var max_fall_speed := 2358.0
 @export var coyote_time := 0.1
 @export var jump_buffer_time := 0.12
+
+@export_group("Glidflyg")
+@export var glide_fall_speed := 290.0   ## sjunkfart med utspänd kappa
+@export var glide_brake := 5200.0       ## hur snabbt ett fall bromsas när kappan öppnas
+@export var glide_top_speed := 1000.0   ## egen fart framåt i glid (vinden kommer ovanpå)
+@export var glide_wind_push := 520.0    ## px/s som en full vindby lägger till åt höger
 
 @export_group("Grafik")
 ## Spritens pixel där fötterna står, relativt bildens mitt (384x384-renderingen).
@@ -65,6 +74,13 @@ var _squash_v := 0.0
 var _lean := 0.0
 var _prev_vx := 0.0
 var _land_timer := 0.0
+var _glide_wanted := false   ## hopp trycktes i luften och hålls in
+var gliding := false
+## Av när story, menyer eller kapitelslut tar över: spelaren står kvar och
+## tar inte emot knappar, men fysik och animationer fortsätter.
+var controllable := true
+## Extra uppåtkraft från uppvindar (sätts av områden i banan; 0 = ingen).
+var updraft := 0.0
 
 
 func _ready() -> void:
@@ -72,6 +88,34 @@ func _ready() -> void:
 	sprite.offset = feet_offset
 	_base_scale = sprite.scale
 	floor_snap_length = 10.0
+	add_to_group("player")
+
+
+func _pressed(action: String) -> bool:
+	return controllable and Input.is_action_pressed(action)
+
+
+func _just_pressed(action: String) -> bool:
+	return controllable and Input.is_action_just_pressed(action)
+
+
+## Flyttar spelaren till en kontrollpunkt (efter fall eller "börja om").
+func respawn(at: Vector2) -> void:
+	global_position = at
+	velocity = Vector2.ZERO
+	_set_gliding(false)
+	_glide_wanted = false
+	_jumping = false
+	_buffer = 0.0
+	_squash = 0.0
+	_squash_v = 0.0
+	camera.reset_smoothing()
+
+
+func _set_gliding(on: bool) -> void:
+	if on != gliding:
+		gliding = on
+		glide_changed.emit(on)
 
 
 func _physics_process(delta: float) -> void:
@@ -83,16 +127,27 @@ func _physics_process(delta: float) -> void:
 		_coyote = coyote_time
 	else:
 		_coyote -= delta
-	if Input.is_action_just_pressed("jump"):
+	var jump_pressed := _just_pressed("jump")
+	if jump_pressed:
 		_buffer = jump_buffer_time
+		# Ett nytt tryck i luften (inte ett coyote-hopp) vecklar ut kappan.
+		if not on_floor and _coyote <= 0.0:
+			_glide_wanted = true
 	else:
 		_buffer -= delta
+	if on_floor or not _pressed("jump"):
+		_glide_wanted = false
+	# Kappan öppnas när hon slutat stiga (ett tryck på väg upp väntar till toppen).
+	_set_gliding(_glide_wanted and not on_floor and velocity.y > -60.0)
 
 	# Gravitation: lättare på väg upp så länge knappen hålls in, tyngre i fall.
-	if not on_floor:
-		var rising := velocity.y < 0.0 and Input.is_action_pressed("jump")
+	if gliding:
+		velocity.y = move_toward(velocity.y, glide_fall_speed, glide_brake * delta)
+		velocity.y -= updraft * delta
+	elif not on_floor:
+		var rising := velocity.y < 0.0 and _pressed("jump")
 		var g := gravity_up if rising else gravity_down
-		velocity.y = minf(velocity.y + g * delta, max_fall_speed)
+		velocity.y = minf(velocity.y + (g - updraft) * delta, max_fall_speed)
 
 	# Hopp (med buffert + coyote time).
 	if _buffer > 0.0 and _coyote > 0.0:
@@ -105,15 +160,17 @@ func _physics_process(delta: float) -> void:
 		_jumping = true
 
 	# Variabel hopphöjd: kapa uppåtfarten när knappen släpps.
-	if _jumping and velocity.y < 0.0 and Input.is_action_just_released("jump"):
+	if _jumping and velocity.y < 0.0 and not _pressed("jump"):
 		velocity.y *= jump_cut
 		_jumping = false
 	if velocity.y >= 0.0:
 		_jumping = false
 
 	# Horisontell rörelse med acceleration, friktion och sladd.
-	var dir := Input.get_axis("move_left", "move_right")
-	var top_speed := run_speed if Input.is_action_pressed("run") else walk_speed
+	var dir := Input.get_axis("move_left", "move_right") if controllable else 0.0
+	var top_speed := run_speed if _pressed("run") else walk_speed
+	if gliding:
+		top_speed = maxf(glide_top_speed, absf(velocity.x) * 0.98)
 	if dir != 0.0:
 		var accel := acceleration if on_floor else air_acceleration
 		if absf(velocity.x) > 10.0 and signf(dir) != signf(velocity.x):
@@ -126,6 +183,12 @@ func _physics_process(delta: float) -> void:
 	else:
 		var friction := ground_friction if on_floor else air_friction
 		velocity.x = move_toward(velocity.x, 0.0, friction * delta)
+
+	# Vindbyarna bär den som glider (samma byar som får gräset att böja sig).
+	if gliding:
+		var level := get_parent()
+		if level and level.has_method("wind_gust"):
+			velocity.x += glide_wind_push * float(level.wind_gust(global_position.x)) * delta * 2.0
 
 	move_and_slide()
 	_emit_ground_events(on_floor, fall_speed, delta)
@@ -166,7 +229,10 @@ func _animate(delta: float) -> void:
 	var speed := absf(velocity.x)
 	_land_timer -= delta
 
-	if not is_on_floor():
+	if gliding:
+		_play("glide")
+		sprite.speed_scale = 1.0
+	elif not is_on_floor():
 		# Upp, vändpunkt och fall har egna bilder där tyget släpar, svävar och blåser upp.
 		if velocity.y < -450.0:
 			_play("jump_up")

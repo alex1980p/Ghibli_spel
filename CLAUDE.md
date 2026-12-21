@@ -5,6 +5,10 @@ varuautomater, buskar och träd framför risfält och berg. Målad stil, mycket 
 miljön (vind, molnskuggor, fåglar, fjärilar, löv, solkatter).
 Spelas på https://alex1980p.github.io/Ghibli_spel/ (GitHub Pages, repo `alex1980p/Ghibli_spel`, publikt).
 
+Resan och storyn ("Sista bussen", fem kapitel) står i `docs/speldesign.md`. **Fas 1 är klar:**
+kapitel 1 med titelskärm, story, glidflyg, lövfrön, vindklockor, hållplatser och sparning.
+Kapitel 2–5 väntar på bilder (se arbetsordningen där).
+
 ## Teknik
 
 - **Godot 4.8**, GDScript. Forward+ på dator; webben/mobilen kör **Compatibility (WebGL 2)**.
@@ -19,8 +23,16 @@ Spelas på https://alex1980p.github.io/Ghibli_spel/ (GitHub Pages, repo `alex198
 ## Mappar
 
 ```
-main.tscn / main.gd      Huvudscenen (GENERERAS, se nedan) + moln, vind, pollen, automatljus
-player.tscn / player.gd  Spelaren: Mario-fysik, animationsval, följdrörelser, signaler
+main.tscn / main.gd      Kapitel 1 (GENERERAS, se nedan) + moln, vind, pollen, automatljus
+game.gd                  Autoload "Game": kapitellista, sparning (user://save.cfg), ljudeffekter
+story.gd                 Alla storytexter och tips per kapitel – ändra texter här
+gameplay/flow.gd         Kapitlets regi (nod "Flow"): titel -> intro -> spel -> slut, paus, omstart
+gameplay/seeds.gd        Lövfrön (alla ritas av en nod), tonen stiger i kedjor
+gameplay/chime.gd        Vindklocka: klingar på håll, kan gömmas i lövverk; flying=true i introt
+gameplay/checkpoint.gd   Busshållplatsskylt = kontrollpunkt
+gameplay/companion.gd    Fläkten, lövvirveln som följer Hana och leder mot klockor
+ui/                      ui_kit (stil), hud, menus (titel/kapitel/paus/slut), story_ui (brev, texter)
+player.tscn / player.gd  Spelaren: Mario-fysik, glidflyg, animationsval, följdrörelser, signaler
 player_fx.gd             Damm, buskar/träd som fjädrar, löv som yr, lövskugga på spelaren
 ambient_life.gd          Fjärilar, trollsländor, fallande löv (ritas i _draw)
 bird_flock.gd            Fågelflockar långt bort (eget parallaxlager)
@@ -33,7 +45,7 @@ assets/raw/              Användarens original från Gemini (1344×756 JPG) – 
 assets/sprites/v2/       Bearbetade lager (1920 bred, sömlösa) + clouds/ och props/
 assets/sprites/player_hd Karaktärens bildrutor, 384×384 (35 st)
 assets/sprites/*.png     Äldre lager från första versionen + fg_grass.png (förgrundsgräset, används)
-audio/                   Musik (Flying Downhill 2.mp3)
+audio/                   Musik (Flying Downhill 2.mp3); audio/sfx/ genereras av scripts/gen_sfx.py
 blender/                 character.blend, fg_grass.blend + byggskript (exporteras ej)
 scripts/                 Python-verktyg (exporteras ej, har .gdignore)
 docs/                    bildinstruktioner.md; *.gif är lokala förhandsinspelningar (gitignorerade)
@@ -56,6 +68,29 @@ build/web/               Webbexporten (gitignorerad; kopieras till grenen gh-pag
   Förgrundsgräset 1.3 (eget ParallaxBackground, layer 5, nerflyttat 200 px).
 - **Djup/dis/vind/skugga per lager:** tabellerna `DEPTH`, `WIND`, `SHADOW`, `FOLIAGE`.
 - Moln (`CLOUD_LAYERS`), dimband, solkatter (`Dapples`), HeatHaze, TouchControls, PostFX.
+- **Spelinnehåll:** `STOPS` (hållplatser), `CHIMES` (vindklockor), `seed_points()` (lövfrön:
+  längs alla avsatser, hoppbågar över vägen, `GLIDE_TRAIL`), `GOAL_X`, `LEVEL_END`.
+  Hamnar under noden `Gameplay` + noden `Flow`.
+- Parallax i höjdled: `Y_MOTION` per lager (kameran lyfter vid höga hopp, avlägsna lager
+  följer mindre).
+
+## Spelets flöde
+
+- `Game.next_start` (TITLE / INTRO / PLAY) avgör hur nästa laddning av kapitlet börjar;
+  "Spela igen" och "Till titeln" laddar om scenen.
+- Paus = `get_tree().paused`; Flow, menyer, HUD, story och musiken har PROCESS_MODE_ALWAYS.
+- Spelaren har `controllable` (av under story/menyer) och `respawn(pos)`.
+- Faller spelaren under `fall_y` (1500) börjar hon om vid senaste hållplatsen (för kommande kapitel).
+- Ritad grafik för föremål (inga bilder): klockor, frön, skyltar och Fläkten ritas i `_draw`.
+- Typsnittet är Godots standard: använd inte ovanliga tecken (pilar, ✦, ↻) – de saknas på webben.
+
+## Vindklockor och glid (banregler)
+
+- Spelarens bröst = fötter − 130 px; upplockningsradie klocka 100, frö 88.
+- Från vägen når bröstet högst y ≈ 274 → en klocka med y < ~170 nås inte från marken.
+- Glidklockan (nr 2, x 11700, y 110) ligger i en öppen lucka efter träd D: vanligt hopp från
+  krona D når 141 px från den, buskar/automater i E längre bort; styrt glid når den.
+  Flyttas klustren i E/D måste det testas om (bot som hoppar från varje avsats mot klockan).
 
 ## Skala (busskuren är referensen)
 
@@ -67,10 +102,14 @@ spelaren ~275 px (1,75 m). Nya objekt ska följa samma skala.
 
 - Fysik skalad ×1,31 när karaktären förstorades: hopp ~415 px gående, ~490 px springande.
   **Banregel:** max stigning per hopp ~260 px; från automatens smala tak måste man hoppa direkt.
-- Huvudet behöver plats: avsatser högre än ~y 300 hamnar med huvudet utanför bild
-  (kameran är låst till y 0–1080).
+- Huvudet behöver plats: avsatser högre än ~y 300 hamnar med huvudet utanför bild.
+  Kameran sitter 260 px under spelaren (player.tscn) och får lyfta 420 px (`CAMERA_RISE` i
+  main.gd): på marken, taken och i kronorna står den still, vid höga hopp/glid följer den med.
+- **Glidflyg:** tryck hopp igen i luften och håll in. Sjunkfart 290 px/s, vindbyarna
+  (`wind_gust`) knuffar åt höger. Signal `glide_changed`.
 - Sprite: 384 px-rutor, skala 0.8733, `feet_offset = (-20.1, -163.5)` (rutans fotpunkt).
-- Animationer: idle 12, walk (jogg i gångfart) 8, run 8, jump_up 2, jump_apex 2, fall 2, land 1.
+- Animationer: idle 12, walk (jogg i gångfart) 8, run 8, jump_up 2, jump_apex 2, fall 2, land 1,
+  glide 4.
   Bildtakten följer farten; byte jogg↔spring behåller stegfasen.
 - Följdrörelser (bara grafik): lutning med acceleration (`lean_degrees`), squash/stretch vid
   avstamp/landning (`squash_amount`).
@@ -82,7 +121,8 @@ spelaren ~275 px (1,75 m). Nya objekt ska följa samma skala.
 /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup -P blender/build_character.py -- --size 384 --out "$PWD/assets/sprites/player_hd"
 ```
 Poserna är funktioner i skriptet (inga Blender-animationer): `pose()`, `stride()`,
-`set_mantle()`, `set_skirt()`. Konturer är geometri och skalar med upplösningen.
+`set_mantle()`, `set_skirt()`. `-- --only glide,fall` renderar bara vissa animationer
+(rendera gärna till en temporär mapp först och titta). Konturer är geometri och skalar med upplösningen.
 Ändras antalet rutor måste SpriteFrames i player.tscn uppdateras.
 
 ## Shaders
@@ -115,6 +155,10 @@ och ta sedan bort `_autotest/` (gitignorerad).
 - **Hopptest:** en bot ställs på varje avsats och styr mot nästa (alla par i banan). Ska ge
   0 missar efter ändringar i `LEVEL`/`SURFACES` eller spelarens fysik.
 - Kontrollera `mcp__godot__run_project` + `get_debug_output` (inga fel/varningar).
+- Snabb fysik i test: `--fixed-fps 60 --disable-vsync` (inte `Engine.time_scale`, det ger för grova steg).
+- Test som går igenom menyer/story skriver till sparfilen: ta bort
+  `~/Library/Application Support/Godot/app_userdata/Ghibli-spel/save.cfg` efteråt.
+  Sätt `process_mode = ALWAYS` på testnoden om den pausar spelet.
 
 ## Publicera (efter användarens ja)
 
