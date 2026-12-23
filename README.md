@@ -1,7 +1,7 @@
 # Busshållplatsen
 
 Ett litet 2D-plattformsspel i Ghibli-anda: sen eftermiddag på japansk landsbygd,
-en väg med busskurar, varuautomater och stora lövträd framför risfält och berg.
+en väg förbi en busskur, ett tegelbruk, en gammal skola och en helgedom, framför risfält och berg.
 Hoppa från buskar till automater, upp på taken och in i trädkronorna.
 
 **Spela i webbläsaren eller mobilen:** https://alex1980p.github.io/Ghibli_spel/

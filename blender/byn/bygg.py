@@ -3,7 +3,8 @@ Skriver <namn>_color.png, <namn>_id.png och <namn>.json (gåbara ytor i pixlar).
 import sys, os, json, math, random
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from lib import *
-import lib
+import sommar
+from sommar import *
 PX = 180            # texturpixlar per meter; i spelet skalas de 0,875 (158 px/m)
 args = sys.argv[sys.argv.index("--") + 1:]; OUT = args[0]
 
@@ -464,10 +465,11 @@ def port(): return bymur(3.95)
 def port_hog(): return bymur(5.1, "white", "tileT")
 
 
-SEEDS = {"stenlykta": 30, "tehus": 21, "badhus": 22, "bondgard": 23, "staket": 24, "karra": 25, "vedtrave": 26, "tall": 27, "blombuske": 28, "blomhylla": 29, "port": 3, "port_hog": 4, "hus": 4, "hus_b": 9, "hus_tva": 11, "affar": 5, "kura": 6, "mur": 3, "hack": 8, "tunnor": 2, "kaki": 12}
+DAG = set(sommar.FRON)                      # kapitel 1: sommardag i stället för kvällsljus
+SEEDS = {**sommar.FRON, "stenlykta": 30, "tehus": 21, "badhus": 22, "bondgard": 23, "staket": 24, "karra": 25, "vedtrave": 26, "tall": 27, "blombuske": 28, "blomhylla": 29, "port": 3, "port_hog": 4, "hus": 4, "hus_b": 9, "hus_tva": 11, "affar": 5, "kura": 6, "mur": 3, "hack": 8, "tunnor": 2, "kaki": 12}
 for name in args[1:]:
     reset(SEEDS[name]); w, h, surf = globals()[name]()
-    light(); W, H = round(w * PX), round((h + .25) * PX); P = camera_persp(W, H, PX, h / 2 - .1)
+    light(**(DAGSLJUS if name in DAG else {})); W, H = round(w * PX), round((h + .25) * PX); P = camera_persp(W, H, PX, h / 2 - .1)
     render(f"{OUT}/{name}")
     json.dump({"size": [W, H], "ground": P(0, -1, 0)[1], "surfaces": {n: [P(a, y, z)[0], P(b, y, z)[0], P(a, y, z)[1]] for n, a, b, y, z in surf}}, open(f"{OUT}/{name}.json", "w"))
     print("KLAR", name)

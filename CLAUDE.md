@@ -1,13 +1,14 @@
 # Busshållplatsen – Ghibli-inspirerat plattformsspel
 
-2D-plattformsspel i sen eftermiddagsljus på japansk landsbygd: en väg med busskurar,
-varuautomater, buskar och träd framför risfält och berg. Målad stil, mycket liv i
+2D-plattformsspel i sen eftermiddagsljus på japansk landsbygd: en väg förbi en
+busskur, ett tegelbruk, en gammal skola och en helgedom, framför risfält och berg. Målad stil, mycket liv i
 miljön (vind, molnskuggor, fåglar, fjärilar, löv, solkatter).
 Spelas på https://alex1980p.github.io/Ghibli_spel/ (GitHub Pages, repo `alex1980p/Ghibli_spel`, publikt).
 
 Resan och storyn ("Sista bussen", fem kapitel) står i `docs/speldesign.md`. **Fas 1 är klar:**
 kapitel 1 med titelskärm, story, glidflyg, lövfrön, vindklockor, hållplatser och sparning.
-**Fas 2 är klar:** kapitel 2, Byn (`kap2.tscn`), där alla bilder är byggda i kod.
+**Fas 2 är klar:** kapitel 2, Byn (`kap2.tscn`). **Båda kapitlens miljöer byggs i kod** med samma
+teknik (Blender + akvarellfilter), så att de ser ut som samma spel. Bara molnen och förgrundsgräset är målade bilder.
 Kapitel 3–5 återstår.
 
 ## Teknik
@@ -47,7 +48,8 @@ touch_controls.gd        Pekknappar ◀ ▶ Hopp Spring(av/på) + "Vrid telefone
 platform.gd/.tscn        GAMLA svävande plattformar, används inte (låt ligga eller ta bort)
 shaders/                 Se "Shaders" nedan
 assets/raw/              Användarens original från Gemini (1344×756 JPG) – källor, exporteras ej
-assets/sprites/v2/       Bearbetade lager (1920 bred, sömlösa) + clouds/ och props/
+assets/sprites/kap1/     Kapitel 1:s bilder + .json med gåbara ytor (GENERERAS av blender/byn/bygg_byn.sh)
+assets/sprites/v2/       clouds/ används; resten är kapitel 1:s gamla Gemini-bilder (används ej, utesluts ur webben)
 assets/sprites/byn/      Byns bilder + .json med gåbara ytor (GENERERAS av blender/byn/bygg_byn.sh)
 assets/sprites/player_hd Karaktärens bildrutor, 384×384 (35 st)
 assets/sprites/*.png     Äldre lager från första versionen + fg_grass.png (förgrundsgräset, används)
@@ -61,18 +63,18 @@ build/web/               Webbexporten (gitignorerad; kopieras till grenen gh-pag
 ## Viktigast: scenerna genereras
 
 `main.tscn` (kapitel 1) och `kap2.tscn` skrivs av **`python3 scripts/gen_main.py`** (lägg till `kap2`
-för bara ett). Redigera aldrig scenerna för hand. gen_main.py innehåller kapitel 1:s värden;
-varje annat kapitel har `scripts/kapitel/<id>.py` som skriver över samma namn (`C("NAMN", standard)`).
-Nytt kapitel: ny fil där + rad i `CHAPTERS` (game.gd) + texter i story.gd. I gen_main.py finns:
+för bara ett). Redigera aldrig scenerna för hand. Varje kapitel har en egen
+`scripts/kapitel/<id>.py`: `OVER["NAMN"]` måste finnas där, `C("NAMN", standard)` får finnas där.
+Nytt kapitel: ny fil där + rad i `CHAPTERS` (game.gd) + texter i story.gd. Där finns:
 
 - **Banan** `LEVEL`: (namn, textur, x, skala, spegla, gåbar?). Kluster = trappa från vägen:
-  buske → automat → busskurens tak / trädkrona. `SURFACES` anger gåbara avsatser
+  till exempel automat → busskurens tak / trädkrona, eller tegelstapel → ugnens tak. `SURFACES` anger gåbara avsatser
   (andel av bredden, y i texturpixlar) → envägsplattformar under noden `Ledges`
   (heter `<Namn>Ledge<k>`).
-- **Mark:** `GROUND_Y = 905` (asfalten där spelaren går), `VERGE_Y = 812` (grusrenen där
+- **Mark:** `GROUND_Y = 905` (asfalten där spelaren går), `VERGE = 818` (grusrenen där
   objekten står). `BASE` = var varje objekts fot står.
 - **Parallax** (Background): Sky 0.02, CloudsFar 0.04, Mountains 0.12, MistFar, CloudsNear 0.2,
-  Birds, SunRays, Treeline 0.3, MistNear, Ricefields 0.5 (närzon 0.78 via shader), Road 1.0.
+  Birds, SunRays, Treeline 0.3, MistNear, Ricefields 0.5, RiceNear 0.68, Road 1.0.
   Förgrundsgräset 1.3 (eget ParallaxBackground, layer 5, nerflyttat 200 px).
 - **Djup/dis/vind/skugga per lager:** tabellerna `DEPTH`, `WIND`, `SHADOW`, `FOLIAGE`.
 - Moln (`CLOUD_LAYERS`), dimband, solkatter (`Dapples`), HeatHaze, TouchControls, PostFX.
@@ -99,31 +101,30 @@ Nytt kapitel: ny fil där + rad i `CHAPTERS` (game.gd) + texter i story.gd. I ge
 
 - Spelarens bröst = fötter − 130 px; upplockningsradie klocka 100, frö 88.
 - Från vägen når bröstet högst y ≈ 274 → en klocka med y < ~170 nås inte från marken.
-- Glidklockan (nr 2, x 11700, y 110) ligger i en öppen lucka efter träd D: vanligt hopp från
-  krona D når 141 px från den, buskar/automater i E längre bort; styrt glid når den.
-  Flyttas klustren i E/D måste det testas om (bot som hoppar från varje avsats mot klockan).
+- Glidklockan (kap 1 nr 2, x 11850, y 110) ligger i en öppen lucka efter lönnen: vanligt hopp från
+  kronan når 253 px från den, från stockarna 379; glid når den. Flyttas lönnen eller stockarna måste det testas om (bot som hoppar från varje avsats mot klockan).
 
-## Byns bilder byggs i kod (blender/byn/)
+## Bilderna byggs i kod (blender/byn/, båda kapitlen)
 
 - `bygg_byn.sh [namn …]` renderar i Blender och målar om till akvarell. En rendering i taget:
   tre samtidigt tar slut på grafikminnet. Kör `--import` och gen_main.py efteråt.
-- `lib.py` byggsats (tak, plankor, shoji, lövklungor, ljus, kamera), `bygg.py` hus och föremål,
-  `lager.py` gränd/trädgårdar/bytak (sömlösa via `repeat(P)`), `himmel.py` himmel och kullar (numpy),
+- `lib.py` byggsats (tak, plankor, shoji, lövklungor, ljus, kamera), `bygg.py` Byns hus och föremål,
+  `sommar.py` kapitel 1:s (ljus `DAGSLJUS`),   `lager.py` alla landskapslager (sömlösa via `repeat(P)`), `himmel.py`/`himmel_dag.py` himlar (numpy),
   `akvarell.py` filtret: penselfläckar + papperskorn + tusch där objekt-id/riktning ändras.
 - **Ingen byggnad får upprepas** (användarens önskan): varje hus och föremål används en gång per bana.
-  Behövs ett till, skriv en ny funktion i `bygg.py` + frö i `SEEDS` + rad i `FILES` (kap2.py).
-- Bytaken är 7680 px breda (`bytak1–4.png`) så att de inte börjar om under banan; trädgårdarna 3840 px i
+  Behövs ett till, skriv en ny funktion i `bygg.py` + frö i `SEEDS` + rad i `FILES` (kap2.py), eller i
+  `sommar.py` + `FRON` + `SOMMAR` i bygg_byn.sh + `FILES` (kap1.py).
+- `samma_id(…)` ger flera föremål samma linje-id: använd det på gräs och fält, annars blir de svarta av tusch.
+- Bytaken och skogsranden är 7680 px breda (`bytak1–4.png`, `skogsrand1–4.png`) så att de inte börjar om under banan; trädgårdarna 3840 px i
   en bild. Lager med vind/närzon (`WIND`, near) måste vara en enda bild, annars syns skarven.
 - 180 px/m i bilderna, skala 0,875 i spelet (= 158 px/m). Gåbara ytor räknas ut från modellen.
-- .import-filerna i assets/sprites/byn har förlustkomprimering (0,9): halverar tillskottet i webbfilen.
-- `deepen` i shadow_receiver: kapitel 1 är inställt efter en mörkare, "dubbelt" multiplicerad bild (1);
-  byn använder 0,12.
+- .import-filerna i assets/sprites/byn och kap1 har förlustkomprimering (0,9): halverar tillskottet i webbfilen.
+- `deepen` i shadow_receiver (hur mycket bilden mörkas): kapitel 1 använder 0,3, byn 0,12.
 
-## Skala (busskuren är referensen)
+## Skala
 
-Bänken i busskuren ≈ 0,45 m → **~158 skärmpixlar per meter**. Busskur skala 0.75,
-automat 0.38 (1,83 m), träd 0.82 (~5 m, kronans topp får gå lite ovanför skärmen),
-spelaren ~275 px (1,75 m). Nya objekt ska följa samma skala.
+**~158 skärmpixlar per meter** överallt: bilderna byggs i 180 px/m och läggs in med skala 0,875.
+Bänken i busskuren ≈ 0,45 m, automaten 1,83 m, träden ~5 m, spelaren ~275 px (1,75 m).
 
 ## Spelaren
 
@@ -179,7 +180,7 @@ och ta sedan bort `_autotest/` (gitignorerad).
 - Skärmbilder på dator är **linjära** (hdr_2d): kör `img.linear_to_srgb()`. I Compatibility
   är bilden redan sRGB (format RGBAF – konvertera till RGBA8 innan sparning).
 - Mobilläge på datorn: `--rendering-method gl_compatibility --resolution 2340x1080 ... -- --mobile`.
-- **Hopptest:** en bot ställs på varje avsats och styr mot nästa (alla par i banan). Ska ge
+- **Hopptest:** en bot ställs på varje avsats och styr mot nästa (alla par i banan) och bromsar i luften som en spelare. Ska ge
   0 missar efter ändringar i `LEVEL`/`SURFACES` eller spelarens fysik.
 - Kontrollera `mcp__godot__run_project` + `get_debug_output` (inga fel/varningar).
 - Lager måste vara två bilder breda (3840), annars saknas landskap till höger på skärmar > 1920.
@@ -191,7 +192,7 @@ och ta sedan bort `_autotest/` (gitignorerad).
 ## Publicera (efter användarens ja)
 
 1. `Godot --headless --path . --export-release "Web" build/web/index.html`
-   (förinställningen utesluter assets/raw, blender, docs, scripts och gamla .jpg).
+   (förinställningen utesluter assets/raw, blender, docs, scripts, _autotest och bilder som inte används längre).
 2. Commit på `main` (avsluta med Co-Authored-By-raden).
 3. `git worktree add <tmp> gh-pages`, kopiera `build/web/*` dit (behåll `.nojekyll`),
    commit, `git worktree remove <tmp>`.

@@ -15,13 +15,6 @@ var _clouds: Array[Node2D] = []
 var _cloud_speeds: Array[float] = []
 @onready var pollen: GPUParticles2D = $Pollen
 @onready var vending_light: PointLight2D = get_node_or_null("VendingLight")
-@onready var rice_layer: ParallaxLayer = get_node_or_null("Background/Ricefields")
-@onready var rice_mat: ShaderMaterial = (rice_layer.get_node("Sprite2D") as Sprite2D).material if rice_layer else null
-
-## Fart för risfältets närmaste rader (resten av lagret följer rice_layer.motion_scale).
-## Mjuk övergång i shadern gör att fältet inte glider som en stel skiva mot vägen.
-@export var rice_near_speed := 0.78
-const LAYER_WIDTH := 1920.0
 
 ## Gemensam vind: styr träd, buskar, gräs, risfält och pollen via globala
 ## shader-parametrar (se shaders/wind.gdshaderinc). 0 = stilla, 1 = blåsigt.
@@ -80,9 +73,6 @@ func _process(delta: float) -> void:
 		_pollen_process.gravity = Vector3(8.0 + 70.0 * gust, -6.0 + 4.0 * gust, 0.0)
 		var cam_left := center.x - get_viewport_rect().size.x * 0.5
 		RenderingServer.global_shader_parameter_set("camera_left", cam_left)
-		if rice_layer:
-			var extra := rice_near_speed - rice_layer.motion_scale.x
-			rice_mat.set_shader_parameter("near_shift", fposmod(cam_left * extra / LAYER_WIDTH, 1.0))
 
 	if vending_light == null:
 		return

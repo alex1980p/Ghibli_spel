@@ -7,6 +7,7 @@ import bpy, math, random
 from mathutils import Vector
 
 MATS = {}
+DAGSLJUS = dict(direction=(.72, .60, -.62), energy=5.0, color=(1, .81, .53), sky=(.58, .69, .96), amb=.85)      # kapitel 1; kvällen är light() utan argument
 
 
 def lin(h): return tuple(((int(h[i:i + 2], 16) / 255) ** 2.2) for i in (0, 2, 4))
@@ -75,6 +76,26 @@ def materials():
     mat("brick", "b0765a", "86533f", None, 3, var=.16)
     mat("hyd", "8fa8dc", "6a80bd", None, 3, var=.14)
     mat("hydV", "b59ad2", "8d74b4", None, 3, var=.14)
+    mat("asphalt", "aaa59b", "98938b", None, 1.6, var=.03)
+    mat("line", "efe9d8", "cfc8b6", None, 5, var=.03)
+    mat("gravel", "c4ab84", "9c8463", None, 3, var=.12)
+    mat("rice", "b3c95e", "7fa244", None, 2.5, var=.2)
+    mat("riceD", "93b350", "648d40", None, 2.5, var=.2)
+    mat("fieldA", "b4c763", "93b352", None, 1.1, var=.03)
+    mat("fieldB", "9dbb58", "7fa34b", None, 1.1, var=.03)
+    mat("fieldC", "cfc873", "b4b45c", None, 1.1, var=.03)
+    mat("water", "bcd6de", "94b7c4", None, 1.3, rough=.4, var=.03)
+    mat("levee", "97a052", "77743f", None, 3, var=.1)
+    mat("path", "d3bd92", "b39b72", None, 2.5, var=.05)
+    mat("leafY", "bfc062", "87a04a", None, 2.0, var=.2)
+    mat("leafR", "c86a45", "8c4038", None, 2.0, var=.2)
+    mat("leafO", "d99a4c", "a8653c", None, 2.0, var=.2)
+    mat("shu", "d0583a", "a53f2f", None, 2.2, var=.06)
+    mat("cool", "eef6f6", "d6e8ec", None, 1.5, var=.03, glow=.35)
+    mat("enamel", "e3e7e2", "c3cdcc", None, 1.6, rough=.5, var=.05)
+    for i, (a, b) in enumerate((("86a9c4", "6c93b6"), ("86aa9c", "5f8b98"), ("8fae78", "5f8c7c"), ("86a75a", "4c7a58"), ("7fa04c", "3f6c48"))): mat(f"berg{i}", a, b, None, .5, var=.02)
+    mat("glass", "b4ccd4", "86a6b4", None, 1.2, rough=.5, var=.12)
+    mat("board", "a98a6b", "715a47", (.8, 14, 14), 1.6, var=.13)
     mat("glaze", "dfe6df", "bccac8", None, 2, var=.06)
     mat("bamboo", "c9b878", "94894f", (9, 9, .8), 1.5, var=.16)
     mat("pine", "6f9058", "35573f", None, 2.0, var=.18)

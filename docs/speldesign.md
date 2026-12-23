@@ -46,7 +46,7 @@ fler kapitel senare utan att bygga om något.
 
 | # | Kapitel | Tid | Miljö | Nytt moment |
 |-|-|-|-|-|
-| 1 | **Busshållplatsen** | 16.30 | Dagens bana: väg, busskurar, automater, risfält | Gå, springa, hoppa, samla vindklockor |
+| 1 | **Busshållplatsen** | 16.30 | Landsväg vid risfälten: busskur, tegelbruk, gammal skola, lönnar, helgedom | Gå, springa, hoppa, samla vindklockor |
 | 2 | **Byn** | 17.15 | Trähus med tegeltak, gränder, tvättlinor, en liten affär, katter på taken | Hoppa mellan tak, studsa på markiser, gungande tvättlinor |
 | 3 | **Floden och bron** | 18.00 | Översvämmade risfält, flod, trästockar, gammal hängbro med lösa plankor | Vatten (faller du i börjar du om vid senaste kontrollpunkten), flytande stockar, plankor som rasar |
 | 4 | **Skogen** | 18.45 | Ceder- och bambuskog, ljusstrimmor, mossiga stenar, eldflugor i skymningen | **Glidflyg med kappan** och uppvindar som lyfter, bambu som fjädrar |
@@ -90,7 +90,7 @@ komma i gräset innan de når en.
 
 ## Vad som behövs per kapitel
 
-**Bilder (du gör i Gemini, jag skriver promptarna som tidigare):**
+**Bilder (byggs i kod med Blender + akvarellfilter, som kapitel 1 och 2):**
 - 4–5 bakgrundslager: himmel med rätt tid på dygnet, fjärran, mellangrund, mark.
 - 8–12 objekt: hus, tak, bro, stockar, träd, buskar, stenar och liknande.
 
@@ -113,7 +113,7 @@ Vill du lägga till fler låtar i `audio/` använder jag dem.
 | Fas | Innehåll | Behövs från dig |
 |-|-|-|
 | **1** | Kapitelsystem, kontrollpunkter, omstart, lövfrön och vindklockor, glidflyg, hoppkänsla, titelskärm, sparning. Dagens bana görs om till ett riktigt **kapitel 1** med story-intro. | Inget, jag gör småfigurerna själv |
-| **2** | Kapitel 2: Byn | Bilder från Gemini (jag skriver promptarna först) |
+| **2** | Kapitel 2: Byn | Inget, bilderna byggs i kod |
 | **3** | Kapitel 3: Floden och bron, med vattenshader och flytande stockar | Bilder |
 | **4** | Kapitel 4: Skogen, med glidflyg på riktigt och eldflugor | Bilder |
 | **5** | Kapitel 5: Festen, slutscen och eftertexter | Bilder, gärna en låt till |
