@@ -69,6 +69,15 @@ def materials():
     mat("grass", "a3b060", "5f7c3d", None, 3, var=.4)
     mat("fruit", "d9963c", "b8752c", None, 3, var=.15)
     mat("yellow", "ecc850", "d8ac38", None, 3, var=.1)
+    mat("tileT", "7fa39a", "4e716c", None, 5, rough=.55, var=.2)
+    mat("straw", "c2a878", "8a7350", (12, 1.2, 1.2), 1.5, var=.2)
+    mat("strawD", "9b8664", "6b5a42", (12, 1.2, 1.2), 1.5, var=.2)
+    mat("brick", "b0765a", "86533f", None, 3, var=.16)
+    mat("hyd", "8fa8dc", "6a80bd", None, 3, var=.14)
+    mat("hydV", "b59ad2", "8d74b4", None, 3, var=.14)
+    mat("glaze", "dfe6df", "bccac8", None, 2, var=.06)
+    mat("bamboo", "c9b878", "94894f", (9, 9, .8), 1.5, var=.16)
+    mat("pine", "6f9058", "35573f", None, 2.0, var=.18)
     mat("metal", "8d9290", "62686a", None, 4, rough=.5, var=.1)
 
 

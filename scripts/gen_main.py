@@ -107,8 +107,8 @@ LEVEL = C("LEVEL", [
 DAPPLE_Y0, DAPPLE_Y1 = 778, 952
 
 
-def tree_shade(x, sc):
-    w = TEX_W["tree"] * sc
+def tree_shade(x, sc, tex="tree"):
+    w = TEX_W[tex] * sc
     cx = x + w * 0.5
     half = w * 0.46
     return cx, cx + 40 - half, cx + 40 + half
@@ -117,8 +117,8 @@ def tree_shade(x, sc):
 def dapple_mats():
     out = ""
     for name, tex, x, sc, flip, walk in LEVEL:
-        if tex == "tree":
-            cx, l, r = tree_shade(x, sc)
+        if tex.startswith("tree"):
+            cx, l, r = tree_shade(x, sc, tex)
             out += f'''[sub_resource type="ShaderMaterial" id="Dapple_{name}"]
 shader = ExtResource("dapple")
 shader_parameter/tree_x = {cx:.1f}
@@ -134,8 +134,8 @@ z_index = -5
 
 '''
     for name, tex, x, sc, flip, walk in LEVEL:
-        if tex == "tree":
-            cx, l, r = tree_shade(x, sc)
+        if tex.startswith("tree"):
+            cx, l, r = tree_shade(x, sc, tex)
             out += f'''[node name="{name}" type="ColorRect" parent="Dapples"]
 material = SubResource("Dapple_{name}")
 offset_left = {l:.0f}.0
@@ -148,12 +148,15 @@ mouse_filter = 2
     return out
 
 
+PROP_MAT = C("PROP_MAT", {})
+
+
 def prop(name, tex, x, sc, flip):
     y = BASE[tex] - round(TEX_H[tex] * sc)
-    kind = "tree" if tex == "tree" else ("bush" if tex.startswith("bush") else None)
+    kind = "tree" if tex.startswith("tree") else ("bush" if tex.startswith("bush") else None)
     mat = f'material = SubResource("Foliage_{kind}")\n' if kind else 'material = SubResource("ShadowProp")\n'
-    if tex == "affar":
-        mat = 'material = SubResource("AwningProp")\n'
+    if tex in PROP_MAT:
+        mat = f'material = SubResource("{PROP_MAT[tex]}")\n'
     return f'''[node name="{name}" type="Sprite2D" parent="Scenery"]
 {mat}z_index = {Z.get(tex, -1)}
 position = Vector2({x}, {y})
@@ -421,23 +424,24 @@ mouse_filter = 2
 Y_MOTION = C("Y_MOTION", {"Sky": 0.04, "Mountains": 0.2, "Treeline": 0.4, "Ricefields": 0.6, "Road": 1.0})
 
 
-# Två bilder i bredd: med bara en räcker upprepningen inte på skärmar bredare än 1920.
+# tex: en bild (läggs två gånger: en räcker inte på skärmar bredare än 1920) eller en lista
+# [(bild, bredd), …] som läggs efter varandra innan lagret börjar om.
 def layer(name, scale, tex, pos="Vector2(0, 0)"):
     mat = f'material = SubResource("{name}Depth")\n' if name in DEPTH else ""
+    parts = [(tex, 1920)] * 2 if isinstance(tex, str) else tex
+    out, x = [], 0
+    for i, (t, w) in enumerate(parts):
+        out.append(f'''[node name="Sprite2D{i + 1 if i else ""}" type="Sprite2D" parent="Background/{name}"]
+{mat}position = {pos.replace("Vector2(0,", f"Vector2({x},")}
+texture = ExtResource("{t}")
+centered = false
+''')
+        x += w
     return f'''[node name="{name}" type="ParallaxLayer" parent="Background"]
 motion_scale = Vector2({scale}, {Y_MOTION[name]})
-motion_mirroring = Vector2(3840, 0)
+motion_mirroring = Vector2({x}, 0)
 
-[node name="Sprite2D" type="Sprite2D" parent="Background/{name}"]
-{mat}position = {pos}
-texture = ExtResource("{tex}")
-centered = false
-
-[node name="Sprite2D2" type="Sprite2D" parent="Background/{name}"]
-{mat}position = {pos.replace("Vector2(0,", "Vector2(1920,")}
-texture = ExtResource("{tex}")
-centered = false
-'''
+''' + "\n".join(out)
 
 def radial(id_, size, stops, colors):
     return f'''[sub_resource type="Gradient" id="{id_}Grad"]

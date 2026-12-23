@@ -55,7 +55,9 @@ def paint(color, ids, wrap=False, brush=6, line=1.0, seed=2, grain=1.0):
 if __name__ == "__main__" and sys.argv[1] == "--lager":
     for n in sys.argv[4:]:
         b, l = {"bytak": (3, .6), "tradgard": (4, .7), "grand": (5, .75)}[n]
-        paint(f"{sys.argv[2]}/{n}_color.png", f"{sys.argv[2]}/{n}_id.png", True, b, l).save(f"{sys.argv[3]}/{n}.png")
+        im = paint(f"{sys.argv[2]}/{n}_color.png", f"{sys.argv[2]}/{n}_id.png", True, b, l)
+        if n != "bytak": im.save(f"{sys.argv[3]}/{n}.png"); continue
+        for k in range(im.width // 1920): im.crop((k * 1920, 0, k * 1920 + 1920, im.height)).save(f"{sys.argv[3]}/bytak{k + 1}.png")   # telefoner klarar inte 7680 px breda texturer
 elif __name__ == "__main__":
     tmp, out = Path(sys.argv[1]), Path(sys.argv[2]); out.mkdir(parents=True, exist_ok=True)
     for n in sys.argv[3:]:

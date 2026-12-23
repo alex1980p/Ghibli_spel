@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://lf6ynxyql74h"
-path="res://.godot/imported/bytak.png-c985f6bd5f1cb55f862ee810ab71f1e6.ctex"
+uid="uid://cfcvqa7y1nxrq"
+path="res://.godot/imported/badhus.png-aeb14d952188d12c746e1d38c5731615.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/byn/bytak.png"
-dest_files=["res://.godot/imported/bytak.png-c985f6bd5f1cb55f862ee810ab71f1e6.ctex"]
+source_file="res://assets/sprites/byn/badhus.png"
+dest_files=["res://.godot/imported/badhus.png-aeb14d952188d12c746e1d38c5731615.ctex"]
 
 [params]
 

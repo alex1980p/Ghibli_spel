@@ -14,7 +14,10 @@
 [ext_resource type="AudioStream" path="res://audio/Flying Downhill 2.mp3" id="bgm"]
 [ext_resource type="Texture2D" path="res://assets/sprites/byn/himmel.png" id="sky"]
 [ext_resource type="Texture2D" path="res://assets/sprites/byn/kullar.png" id="mountains"]
-[ext_resource type="Texture2D" path="res://assets/sprites/byn/bytak.png" id="treeline"]
+[ext_resource type="Texture2D" path="res://assets/sprites/byn/bytak1.png" id="treeline1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/byn/bytak2.png" id="treeline2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/byn/bytak3.png" id="treeline3"]
+[ext_resource type="Texture2D" path="res://assets/sprites/byn/bytak4.png" id="treeline4"]
 [ext_resource type="Texture2D" path="res://assets/sprites/byn/tradgard.png" id="gardens"]
 [ext_resource type="Texture2D" path="res://assets/sprites/byn/grand.png" id="road"]
 [ext_resource type="Texture2D" path="res://assets/sprites/v2/clouds/cloud_a.png" id="cloud_a"]
@@ -31,6 +34,16 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/byn/kaki.png" id="tree"]
 [ext_resource type="Texture2D" path="res://assets/sprites/byn/port.png" id="port"]
 [ext_resource type="Texture2D" path="res://assets/sprites/byn/port_hog.png" id="port_hog"]
+[ext_resource type="Texture2D" path="res://assets/sprites/byn/tehus.png" id="tehus"]
+[ext_resource type="Texture2D" path="res://assets/sprites/byn/badhus.png" id="badhus"]
+[ext_resource type="Texture2D" path="res://assets/sprites/byn/bondgard.png" id="bondgard"]
+[ext_resource type="Texture2D" path="res://assets/sprites/byn/staket.png" id="staket"]
+[ext_resource type="Texture2D" path="res://assets/sprites/byn/karra.png" id="karra"]
+[ext_resource type="Texture2D" path="res://assets/sprites/byn/vedtrave.png" id="vedtrave"]
+[ext_resource type="Texture2D" path="res://assets/sprites/byn/tall.png" id="tree2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/byn/blombuske.png" id="bush2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/byn/blomhylla.png" id="hylla"]
+[ext_resource type="Texture2D" path="res://assets/sprites/byn/stenlykta.png" id="lykta"]
 [ext_resource type="Texture2D" path="res://assets/sprites/seamless/fg_grass.png" id="grass"]
 [ext_resource type="Shader" path="res://shaders/sun_rays.gdshader" id="rays"]
 [ext_resource type="Shader" path="res://shaders/light_shaft.gdshader" id="shaft"]
@@ -47,7 +60,7 @@
 [ext_resource type="Script" path="res://gameplay/laundry.gd" id="laundry"]
 [ext_resource type="Script" path="res://gameplay/cat.gd" id="cat"]
 
-[sub_resource type="ShaderMaterial" id="AwningProp"]
+[sub_resource type="ShaderMaterial" id="Awning_affar"]
 shader = ExtResource("receiver")
 shader_parameter/shadow_amount = 1.0
 shader_parameter/shadow_drift = 70.0
@@ -55,6 +68,15 @@ shader_parameter/ground_y = 818.0
 shader_parameter/deepen = 0.12
 shader_parameter/dip_y0 = 0.210
 shader_parameter/dip_y1 = 0.369
+
+[sub_resource type="ShaderMaterial" id="Awning_tehus"]
+shader = ExtResource("receiver")
+shader_parameter/shadow_amount = 1.0
+shader_parameter/shadow_drift = 70.0
+shader_parameter/ground_y = 818.0
+shader_parameter/deepen = 0.12
+shader_parameter/dip_y0 = 0.400
+shader_parameter/dip_y1 = 0.521
 
 [sub_resource type="RectangleShape2D" id="GateASolid"]
 size = Vector2(118, 572)
@@ -228,7 +250,7 @@ shader = ExtResource("haze")
 
 [sub_resource type="ShaderMaterial" id="Dapple_TreeA"]
 shader = ExtResource("dapple")
-shader_parameter/tree_x = 4847.6
+shader_parameter/tree_x = 4841.4
 shader_parameter/ground_y = 860.0
 
 [sub_resource type="ShaderMaterial" id="Dapple_TreeB"]
@@ -351,13 +373,13 @@ size = Vector2(656, 20)
 size = Vector2(182, 20)
 
 [sub_resource type="RectangleShape2D" id="CratesBLedge1Shape"]
-size = Vector2(123, 20)
+size = Vector2(87, 20)
 
 [sub_resource type="RectangleShape2D" id="CratesBLedge2Shape"]
-size = Vector2(124, 20)
+size = Vector2(214, 20)
 
 [sub_resource type="RectangleShape2D" id="CratesBLedge3Shape"]
-size = Vector2(103, 20)
+size = Vector2(89, 20)
 
 [sub_resource type="RectangleShape2D" id="ShopALedge1Shape"]
 size = Vector2(845, 20)
@@ -381,10 +403,10 @@ size = Vector2(808, 20)
 size = Vector2(681, 20)
 
 [sub_resource type="RectangleShape2D" id="BushCLedge1Shape"]
-size = Vector2(462, 20)
+size = Vector2(418, 20)
 
 [sub_resource type="RectangleShape2D" id="BushDLedge1Shape"]
-size = Vector2(462, 20)
+size = Vector2(443, 20)
 
 [sub_resource type="RectangleShape2D" id="WallBLedge1Shape"]
 size = Vector2(656, 20)
@@ -396,25 +418,22 @@ size = Vector2(845, 20)
 size = Vector2(182, 20)
 
 [sub_resource type="RectangleShape2D" id="CratesCLedge1Shape"]
-size = Vector2(123, 20)
+size = Vector2(72, 20)
 
 [sub_resource type="RectangleShape2D" id="CratesCLedge2Shape"]
-size = Vector2(124, 20)
-
-[sub_resource type="RectangleShape2D" id="CratesCLedge3Shape"]
-size = Vector2(103, 20)
+size = Vector2(289, 20)
 
 [sub_resource type="RectangleShape2D" id="HouseCLedge1Shape"]
-size = Vector2(1008, 20)
+size = Vector2(980, 20)
 
 [sub_resource type="RectangleShape2D" id="HouseCLedge2Shape"]
 size = Vector2(830, 20)
 
 [sub_resource type="RectangleShape2D" id="HouseDLedge1Shape"]
-size = Vector2(1284, 20)
+size = Vector2(1244, 20)
 
 [sub_resource type="RectangleShape2D" id="HouseDLedge2Shape"]
-size = Vector2(1048, 20)
+size = Vector2(754, 20)
 
 [sub_resource type="RectangleShape2D" id="TreeBLedge1Shape"]
 size = Vector2(528, 20)
@@ -570,18 +589,30 @@ mouse_filter = 2
 
 [node name="Treeline" type="ParallaxLayer" parent="Background"]
 motion_scale = Vector2(0.3, 0.5)
-motion_mirroring = Vector2(3840, 0)
+motion_mirroring = Vector2(7680, 0)
 
 [node name="Sprite2D" type="Sprite2D" parent="Background/Treeline"]
 material = SubResource("TreelineDepth")
 position = Vector2(0, 0)
-texture = ExtResource("treeline")
+texture = ExtResource("treeline1")
 centered = false
 
 [node name="Sprite2D2" type="Sprite2D" parent="Background/Treeline"]
 material = SubResource("TreelineDepth")
 position = Vector2(1920, 0)
-texture = ExtResource("treeline")
+texture = ExtResource("treeline2")
+centered = false
+
+[node name="Sprite2D3" type="Sprite2D" parent="Background/Treeline"]
+material = SubResource("TreelineDepth")
+position = Vector2(3840, 0)
+texture = ExtResource("treeline3")
+centered = false
+
+[node name="Sprite2D4" type="Sprite2D" parent="Background/Treeline"]
+material = SubResource("TreelineDepth")
+position = Vector2(5760, 0)
+texture = ExtResource("treeline4")
 centered = false
 
 [node name="MistNear" type="ParallaxLayer" parent="Background"]
@@ -604,12 +635,6 @@ motion_mirroring = Vector2(3840, 0)
 [node name="Sprite2D" type="Sprite2D" parent="Background/Gardens"]
 material = SubResource("GardensDepth")
 position = Vector2(0, 0)
-texture = ExtResource("gardens")
-centered = false
-
-[node name="Sprite2D2" type="Sprite2D" parent="Background/Gardens"]
-material = SubResource("GardensDepth")
-position = Vector2(1920, 0)
 texture = ExtResource("gardens")
 centered = false
 
@@ -636,7 +661,7 @@ z_index = -5
 material = SubResource("Dapple_TreeA")
 offset_left = 4540.0
 offset_top = 778.0
-offset_right = 5235.0
+offset_right = 5223.0
 offset_bottom = 952.0
 mouse_filter = 2
 
@@ -689,9 +714,9 @@ flip_h = false
 [node name="TreeA" type="Sprite2D" parent="Scenery"]
 material = SubResource("Foliage_tree")
 z_index = -2
-position = Vector2(4470, 164)
+position = Vector2(4470, 266)
 scale = Vector2(0.875, 0.875)
-texture = ExtResource("tree")
+texture = ExtResource("tree2")
 centered = false
 flip_h = false
 
@@ -718,12 +743,12 @@ material = SubResource("ShadowProp")
 z_index = -1
 position = Vector2(6420, 621)
 scale = Vector2(0.875, 0.875)
-texture = ExtResource("tunnor")
+texture = ExtResource("karra")
 centered = false
 flip_h = false
 
 [node name="ShopA" type="Sprite2D" parent="Scenery"]
-material = SubResource("AwningProp")
+material = SubResource("Awning_affar")
 z_index = -1
 position = Vector2(6960, 293)
 scale = Vector2(0.875, 0.875)
@@ -754,34 +779,34 @@ material = SubResource("Foliage_bush")
 z_index = -1
 position = Vector2(10900, 611)
 scale = Vector2(0.875, 0.875)
-texture = ExtResource("bush1")
+texture = ExtResource("bush2")
 centered = false
 flip_h = false
 
 [node name="BushD" type="Sprite2D" parent="Scenery"]
-material = SubResource("Foliage_bush")
+material = SubResource("ShadowProp")
 z_index = -1
-position = Vector2(11520, 611)
+position = Vector2(11520, 624)
 scale = Vector2(0.875, 0.875)
-texture = ExtResource("bush1")
+texture = ExtResource("hylla")
 centered = false
 flip_h = false
 
 [node name="WallB" type="Sprite2D" parent="Scenery"]
 material = SubResource("ShadowProp")
 z_index = -1
-position = Vector2(12080, 578)
+position = Vector2(12080, 589)
 scale = Vector2(0.875, 0.875)
-texture = ExtResource("mur")
+texture = ExtResource("staket")
 centered = false
 flip_h = false
 
 [node name="ShopB" type="Sprite2D" parent="Scenery"]
-material = SubResource("AwningProp")
+material = SubResource("Awning_tehus")
 z_index = -1
-position = Vector2(12860, 293)
+position = Vector2(12828, 128)
 scale = Vector2(0.875, 0.875)
-texture = ExtResource("affar")
+texture = ExtResource("tehus")
 centered = false
 flip_h = false
 
@@ -797,18 +822,18 @@ flip_h = false
 [node name="CratesC" type="Sprite2D" parent="Scenery"]
 material = SubResource("ShadowProp")
 z_index = -1
-position = Vector2(14500, 621)
+position = Vector2(14500, 618)
 scale = Vector2(0.875, 0.875)
-texture = ExtResource("tunnor")
+texture = ExtResource("vedtrave")
 centered = false
 flip_h = false
 
 [node name="HouseC" type="Sprite2D" parent="Scenery"]
 material = SubResource("ShadowProp")
 z_index = -1
-position = Vector2(15010, 139)
+position = Vector2(15030, -222)
 scale = Vector2(0.875, 0.875)
-texture = ExtResource("hus_b")
+texture = ExtResource("badhus")
 centered = false
 flip_h = false
 
@@ -817,7 +842,7 @@ material = SubResource("ShadowProp")
 z_index = -1
 position = Vector2(16620, 132)
 scale = Vector2(0.875, 0.875)
-texture = ExtResource("hus")
+texture = ExtResource("bondgard")
 centered = false
 flip_h = false
 
@@ -831,11 +856,11 @@ centered = false
 flip_h = false
 
 [node name="BushE" type="Sprite2D" parent="Scenery"]
-material = SubResource("Foliage_bush")
+material = SubResource("ShadowProp")
 z_index = -1
-position = Vector2(18720, 611)
+position = Vector2(18720, 513)
 scale = Vector2(0.875, 0.875)
-texture = ExtResource("bush1")
+texture = ExtResource("lykta")
 centered = false
 flip_h = false
 
@@ -958,7 +983,7 @@ shape = SubResource("HouseBLedge2Shape")
 one_way_collision = true
 
 [node name="TreeALedge1" type="StaticBody2D" parent="Ledges"]
-position = Vector2(4849, 285)
+position = Vector2(4859, 286)
 
 [node name="Shape" type="CollisionShape2D" parent="Ledges/TreeALedge1"]
 position = Vector2(0, 10)
@@ -982,7 +1007,7 @@ shape = SubResource("GateALedge1Shape")
 one_way_collision = true
 
 [node name="CratesBLedge1" type="StaticBody2D" parent="Ledges"]
-position = Vector2(6554, 715)
+position = Vector2(6569, 714)
 
 [node name="Shape" type="CollisionShape2D" parent="Ledges/CratesBLedge1"]
 position = Vector2(0, 10)
@@ -990,7 +1015,7 @@ shape = SubResource("CratesBLedge1Shape")
 one_way_collision = true
 
 [node name="CratesBLedge2" type="StaticBody2D" parent="Ledges"]
-position = Vector2(6678, 622)
+position = Vector2(6719, 622)
 
 [node name="Shape" type="CollisionShape2D" parent="Ledges/CratesBLedge2"]
 position = Vector2(0, 10)
@@ -998,7 +1023,7 @@ shape = SubResource("CratesBLedge2Shape")
 one_way_collision = true
 
 [node name="CratesBLedge3" type="StaticBody2D" parent="Ledges"]
-position = Vector2(6819, 671)
+position = Vector2(6875, 666)
 
 [node name="Shape" type="CollisionShape2D" parent="Ledges/CratesBLedge3"]
 position = Vector2(0, 10)
@@ -1062,7 +1087,7 @@ shape = SubResource("StoreALedge2Shape")
 one_way_collision = true
 
 [node name="BushCLedge1" type="StaticBody2D" parent="Ledges"]
-position = Vector2(11167, 620)
+position = Vector2(11161, 626)
 
 [node name="Shape" type="CollisionShape2D" parent="Ledges/BushCLedge1"]
 position = Vector2(0, 10)
@@ -1070,7 +1095,7 @@ shape = SubResource("BushCLedge1Shape")
 one_way_collision = true
 
 [node name="BushDLedge1" type="StaticBody2D" parent="Ledges"]
-position = Vector2(11787, 620)
+position = Vector2(11779, 626)
 
 [node name="Shape" type="CollisionShape2D" parent="Ledges/BushDLedge1"]
 position = Vector2(0, 10)
@@ -1078,7 +1103,7 @@ shape = SubResource("BushDLedge1Shape")
 one_way_collision = true
 
 [node name="WallBLedge1" type="StaticBody2D" parent="Ledges"]
-position = Vector2(12418, 591)
+position = Vector2(12412, 590)
 
 [node name="Shape" type="CollisionShape2D" parent="Ledges/WallBLedge1"]
 position = Vector2(0, 10)
@@ -1086,7 +1111,7 @@ shape = SubResource("WallBLedge1Shape")
 one_way_collision = true
 
 [node name="ShopBLedge1" type="StaticBody2D" parent="Ledges"]
-position = Vector2(13357, 447)
+position = Vector2(13360, 448)
 
 [node name="Shape" type="CollisionShape2D" parent="Ledges/ShopBLedge1"]
 position = Vector2(0, 10)
@@ -1102,7 +1127,7 @@ shape = SubResource("GateBLedge1Shape")
 one_way_collision = true
 
 [node name="CratesCLedge1" type="StaticBody2D" parent="Ledges"]
-position = Vector2(14634, 715)
+position = Vector2(14596, 715)
 
 [node name="Shape" type="CollisionShape2D" parent="Ledges/CratesCLedge1"]
 position = Vector2(0, 10)
@@ -1110,23 +1135,15 @@ shape = SubResource("CratesCLedge1Shape")
 one_way_collision = true
 
 [node name="CratesCLedge2" type="StaticBody2D" parent="Ledges"]
-position = Vector2(14758, 622)
+position = Vector2(14783, 621)
 
 [node name="Shape" type="CollisionShape2D" parent="Ledges/CratesCLedge2"]
 position = Vector2(0, 10)
 shape = SubResource("CratesCLedge2Shape")
 one_way_collision = true
 
-[node name="CratesCLedge3" type="StaticBody2D" parent="Ledges"]
-position = Vector2(14899, 671)
-
-[node name="Shape" type="CollisionShape2D" parent="Ledges/CratesCLedge3"]
-position = Vector2(0, 10)
-shape = SubResource("CratesCLedge3Shape")
-one_way_collision = true
-
 [node name="HouseCLedge1" type="StaticBody2D" parent="Ledges"]
-position = Vector2(15518, 326)
+position = Vector2(15522, 332)
 
 [node name="Shape" type="CollisionShape2D" parent="Ledges/HouseCLedge1"]
 position = Vector2(0, 10)
@@ -1134,7 +1151,7 @@ shape = SubResource("HouseCLedge1Shape")
 one_way_collision = true
 
 [node name="HouseCLedge2" type="StaticBody2D" parent="Ledges"]
-position = Vector2(15518, 155)
+position = Vector2(15522, 164)
 
 [node name="Shape" type="CollisionShape2D" parent="Ledges/HouseCLedge2"]
 position = Vector2(0, 10)
@@ -1142,7 +1159,7 @@ shape = SubResource("HouseCLedge2Shape")
 one_way_collision = true
 
 [node name="HouseDLedge1" type="StaticBody2D" parent="Ledges"]
-position = Vector2(17265, 325)
+position = Vector2(17263, 332)
 
 [node name="Shape" type="CollisionShape2D" parent="Ledges/HouseDLedge1"]
 position = Vector2(0, 10)
@@ -1150,7 +1167,7 @@ shape = SubResource("HouseDLedge1Shape")
 one_way_collision = true
 
 [node name="HouseDLedge2" type="StaticBody2D" parent="Ledges"]
-position = Vector2(17265, 148)
+position = Vector2(17263, 142)
 
 [node name="Shape" type="CollisionShape2D" parent="Ledges/HouseDLedge2"]
 position = Vector2(0, 10)
@@ -1178,7 +1195,7 @@ active = true
 [node name="Stop2" type="Node2D" parent="Gameplay/Stops"]
 position = Vector2(5290, 850)
 script = ExtResource("stop")
-stop_name = "Kakiträdet"
+stop_name = "Tallen"
 active = false
 
 [node name="Stop3" type="Node2D" parent="Gameplay/Stops"]
@@ -1228,18 +1245,18 @@ hidden_in_foliage = true
 [node name="Seeds" type="Node2D" parent="Gameplay"]
 z_index = 1
 script = ExtResource("seeds")
-points = PackedVector2Array(780, 830, 875, 830, 970, 830, 1065, 830, 1089, 630, 1199, 630, 1213, 537, 1323, 537, 1354, 586, 1464, 586, 1925, 240, 2035, 240, 2145, 240, 2255, 240, 2365, 240, 1925, 63, 2035, 63, 2145, 63, 2255, 63, 2365, 63, 3618, 241, 3728, 241, 3838, 241, 3948, 241, 4058, 241, 3618, 70, 3728, 70, 3838, 70, 3948, 70, 4058, 70, 4684, 200, 4794, 200, 4904, 200, 5014, 200, 5478, 506, 5588, 506, 5698, 506, 5808, 506, 5918, 506, 6245, 224, 6355, 224, 6499, 630, 6609, 630, 6623, 537, 6733, 537, 6764, 586, 6874, 586, 7237, 362, 7347, 362, 7457, 362, 7567, 362, 7677, 362, 8471, 283, 8581, 283, 8691, 283, 8801, 283, 8911, 283, 8471, 68, 8581, 68, 8691, 68, 8801, 68, 8911, 68, 8471, -121, 8581, -121, 8691, -121, 8801, -121, 8911, -121, 8471, -226, 8581, -226, 8691, -226, 8801, -226, 8911, -226, 10068, 157, 10178, 157, 10288, 157, 10398, 157, 10508, 157, 10068, 8, 10178, 8, 10288, 8, 10398, 8, 10508, 8, 11002, 535, 11112, 535, 11222, 535, 11332, 535, 11622, 535, 11732, 535, 11842, 535, 11952, 535, 12198, 506, 12308, 506, 12418, 506, 12528, 506, 12638, 506, 13137, 362, 13247, 362, 13357, 362, 13467, 362, 13577, 362, 14065, 50, 14175, 50, 14579, 630, 14689, 630, 14703, 537, 14813, 537, 14844, 586, 14954, 586, 15298, 241, 15408, 241, 15518, 241, 15628, 241, 15738, 241, 15298, 70, 15408, 70, 15518, 70, 15628, 70, 15738, 70, 17045, 240, 17155, 240, 17265, 240, 17375, 240, 17485, 240, 17045, 63, 17155, 63, 17265, 63, 17375, 63, 17485, 63, 18174, 200, 18284, 200, 18394, 200, 18504, 200, 900, 830, 1020, 618, 1140, 530, 1260, 618, 1380, 830, 5700, 830, 5820, 618, 5940, 530, 6060, 618, 6180, 830, 14480, 830, 14600, 618, 14720, 530, 14840, 618, 14960, 830, 11060, -380, 11240, -340, 11420, -300, 11600, -255, 2856, 251, 2958, 251, 3060, 251, 3162, 251, 3264, 251, 9314, 45, 9442, 45, 9570, 45, 9698, 45, 9826, 45, 16093, 251, 16207, 251, 16321, 251, 16435, 251, 16549, 251, 7460, 250, 7460, 155, 7460, 60, 7460, -35, 7460, -130, 13360, 250, 13360, 155, 13360, 60, 13360, -35, 13360, -130)
+points = PackedVector2Array(780, 830, 875, 830, 970, 830, 1065, 830, 1089, 630, 1199, 630, 1213, 537, 1323, 537, 1354, 586, 1464, 586, 1925, 240, 2035, 240, 2145, 240, 2255, 240, 2365, 240, 1925, 63, 2035, 63, 2145, 63, 2255, 63, 2365, 63, 3618, 241, 3728, 241, 3838, 241, 3948, 241, 4058, 241, 3618, 70, 3728, 70, 3838, 70, 3948, 70, 4058, 70, 4694, 201, 4804, 201, 4914, 201, 5024, 201, 5478, 506, 5588, 506, 5698, 506, 5808, 506, 5918, 506, 6245, 224, 6355, 224, 6514, 629, 6624, 629, 6664, 537, 6774, 537, 6820, 582, 6930, 582, 7237, 362, 7347, 362, 7457, 362, 7567, 362, 7677, 362, 8471, 283, 8581, 283, 8691, 283, 8801, 283, 8911, 283, 8471, 68, 8581, 68, 8691, 68, 8801, 68, 8911, 68, 8471, -121, 8581, -121, 8691, -121, 8801, -121, 8911, -121, 8471, -226, 8581, -226, 8691, -226, 8801, -226, 8911, -226, 10068, 157, 10178, 157, 10288, 157, 10398, 157, 10508, 157, 10068, 8, 10178, 8, 10288, 8, 10398, 8, 10508, 8, 11051, 541, 11161, 541, 11271, 541, 11669, 541, 11779, 541, 11889, 541, 12192, 506, 12302, 506, 12412, 506, 12522, 506, 12632, 506, 13140, 363, 13250, 363, 13360, 363, 13470, 363, 13580, 363, 14065, 50, 14175, 50, 14541, 630, 14651, 630, 14728, 536, 14838, 536, 15302, 246, 15412, 246, 15522, 246, 15632, 246, 15742, 246, 15302, 79, 15412, 79, 15522, 79, 15632, 79, 15742, 79, 17043, 247, 17153, 247, 17263, 247, 17373, 247, 17483, 247, 17043, 57, 17153, 57, 17263, 57, 17373, 57, 17483, 57, 18174, 200, 18284, 200, 18394, 200, 18504, 200, 900, 830, 1020, 618, 1140, 530, 1260, 618, 1380, 830, 5700, 830, 5820, 618, 5940, 530, 6060, 618, 6180, 830, 14480, 830, 14600, 618, 14720, 530, 14840, 618, 14960, 830, 11060, -380, 11240, -340, 11420, -300, 11600, -255, 2856, 251, 2958, 251, 3060, 251, 3162, 251, 3264, 251, 9314, 45, 9442, 45, 9570, 45, 9698, 45, 9826, 45, 16093, 251, 16207, 251, 16321, 251, 16435, 251, 16549, 251, 7460, 250, 7460, 155, 7460, 60, 7460, -35, 7460, -130, 13360, 250, 13360, 155, 13360, 60, 13360, -35, 13360, -130)
 
 [node name="Extras" type="Node2D" parent="Gameplay"]
 
 [node name="ShopAAwning" type="Node2D" parent="Gameplay/Extras"]
-position = Vector2(7460, 444)
+position = Vector2(7457, 447)
 script = ExtResource("awning")
 body = NodePath("../../../Ledges/ShopALedge1")
 sprite = NodePath("../../../Scenery/ShopA")
 
 [node name="ShopBAwning" type="Node2D" parent="Gameplay/Extras"]
-position = Vector2(13360, 444)
+position = Vector2(13360, 448)
 script = ExtResource("awning")
 body = NodePath("../../../Ledges/ShopBLedge1")
 sprite = NodePath("../../../Scenery/ShopB")
@@ -1277,14 +1294,14 @@ belly = Color(0.953, 0.925, 0.863, 1)
 flip = true
 
 [node name="Cat3" type="Node2D" parent="Gameplay/Extras"]
-position = Vector2(13750, 294)
+position = Vector2(13700, 148)
 script = ExtResource("cat")
 coat = Color(0.561, 0.541, 0.525, 1)
 belly = Color(0.953, 0.925, 0.863, 1)
 flip = true
 
 [node name="Cat4" type="Node2D" parent="Gameplay/Extras"]
-position = Vector2(17500, 147)
+position = Vector2(17500, 143)
 script = ExtResource("cat")
 coat = Color(0.788, 0.541, 0.306, 1)
 belly = Color(0.953, 0.925, 0.863, 1)

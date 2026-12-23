@@ -110,6 +110,10 @@ Nytt kapitel: ny fil där + rad i `CHAPTERS` (game.gd) + texter i story.gd. I ge
 - `lib.py` byggsats (tak, plankor, shoji, lövklungor, ljus, kamera), `bygg.py` hus och föremål,
   `lager.py` gränd/trädgårdar/bytak (sömlösa via `repeat(P)`), `himmel.py` himmel och kullar (numpy),
   `akvarell.py` filtret: penselfläckar + papperskorn + tusch där objekt-id/riktning ändras.
+- **Ingen byggnad får upprepas** (användarens önskan): varje hus och föremål används en gång per bana.
+  Behövs ett till, skriv en ny funktion i `bygg.py` + frö i `SEEDS` + rad i `FILES` (kap2.py).
+- Bytaken är 7680 px breda (`bytak1–4.png`) så att de inte börjar om under banan; trädgårdarna 3840 px i
+  en bild. Lager med vind/närzon (`WIND`, near) måste vara en enda bild, annars syns skarven.
 - 180 px/m i bilderna, skala 0,875 i spelet (= 158 px/m). Gåbara ytor räknas ut från modellen.
 - .import-filerna i assets/sprites/byn har förlustkomprimering (0,9): halverar tillskottet i webbfilen.
 - `deepen` i shadow_receiver: kapitel 1 är inställt efter en mörkare, "dubbelt" multiplicerad bild (1);
