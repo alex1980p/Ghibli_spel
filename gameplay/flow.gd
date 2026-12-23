@@ -35,6 +35,7 @@ var respawn_point := Vector2.ZERO
 var _hints_done := {}
 var _start_x := 0.0
 var _jumped := false
+var _spot_hint: Node2D            ## platsen vars tips visas just nu
 var _ran := false
 var _story: Dictionary
 var _glide_audio: AudioStreamPlayer
@@ -44,6 +45,9 @@ var _glide_tween: Tween
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_story = Story.chapter(chapter_id)
+	if chapter_id != "kap1":         # grunderna är redan inlärda
+		for key in ["move", "jump", "run", "glide", "chime"]:
+			_hints_done[key] = true
 	for c in level.get_node("Gameplay/Chimes").get_children():
 		chimes.append(c)
 	for s in level.get_node("Gameplay/Stops").get_children():
@@ -125,7 +129,7 @@ func _enter_title() -> void:
 func _on_play_chapter(i: int) -> void:
 	var ch: Dictionary = Game.CHAPTERS[i]
 	if ch.id != chapter_id:
-		Game.next_start = Game.Start.INTRO
+		Game.next_start = Game.Start.PLAY if Game.intro_seen(ch.id) else Game.Start.INTRO
 		get_tree().change_scene_to_file(ch.scene)
 		return
 	menus.close()
@@ -141,7 +145,8 @@ func _run_intro() -> void:
 	_set_controls(false)
 	menus.close()
 	story.show_skip(true)
-	await story.letter(_story.letter)
+	if _story.has("letter"):
+		await story.letter(_story.letter)
 	for step: Dictionary in _story.intro:
 		if story.skipping:
 			break
@@ -183,6 +188,11 @@ func _event(name: String) -> void:
 				c.position = Vector2(cx - 1150 - 260 * k, 260 + 70 * k)
 				level.add_child(c)
 				get_tree().create_timer(6.0).timeout.connect(c.queue_free)
+		"breeze":
+			Game.sfx("chime", -10.0)
+			var tw := create_tween()
+			tw.tween_property(level, "wind_strength", 1.1, 1.0)
+			tw.tween_property(level, "wind_strength", 0.6, 3.0)
 		"companion":
 			companion.appear()
 
@@ -242,6 +252,7 @@ func _finish() -> void:
 		"time": time, "record": record, "chimes": run_chimes,
 		"seeds": seeds.count, "seeds_total": seeds.total(),
 		"next": _story.get("next", ""),
+		"next_index": Game.chapter_index(chapter_id) + 1,
 	})
 
 
@@ -306,6 +317,14 @@ func _process(delta: float) -> void:
 
 func _update_hints() -> void:
 	var p := player.global_position
+	# Kapitlets nya moment förklaras första gången man kommer nära dem.
+	for spot in get_tree().get_nodes_in_group("hint_spots"):
+		if not _hints_done.has(spot.hint_key) and absf(spot.global_position.x - p.x) < 420.0:
+			_hint(spot.hint_key)
+			_spot_hint = spot
+	if _spot_hint and absf(_spot_hint.global_position.x - p.x) > 750.0:
+		_spot_hint = null
+		hud.hide_hint()
 	if _hints_done.has("move") and not _hints_done.has("jump") and absf(p.x - _start_x) > 250.0:
 		_hint("jump")
 	if _jumped and not _hints_done.has("jumped_ok"):

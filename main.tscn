@@ -381,6 +381,8 @@ size = Vector2(781, 20)
 
 [node name="Main" type="Node2D"]
 script = ExtResource("main")
+level_end = 17300.0
+camera_rise = 420
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Env")
@@ -389,10 +391,15 @@ environment = SubResource("Env")
 
 [node name="Sky" type="ParallaxLayer" parent="Background"]
 motion_scale = Vector2(0.02, 0.04)
-motion_mirroring = Vector2(1920, 0)
+motion_mirroring = Vector2(3840, 0)
 
 [node name="Sprite2D" type="Sprite2D" parent="Background/Sky"]
 position = Vector2(0, 0)
+texture = ExtResource("sky")
+centered = false
+
+[node name="Sprite2D2" type="Sprite2D" parent="Background/Sky"]
+position = Vector2(1920, 0)
 texture = ExtResource("sky")
 centered = false
 
@@ -447,11 +454,17 @@ flip_h = false
 
 [node name="Mountains" type="ParallaxLayer" parent="Background"]
 motion_scale = Vector2(0.12, 0.2)
-motion_mirroring = Vector2(1920, 0)
+motion_mirroring = Vector2(3840, 0)
 
 [node name="Sprite2D" type="Sprite2D" parent="Background/Mountains"]
 material = SubResource("MountainsDepth")
 position = Vector2(0, -150)
+texture = ExtResource("mountains")
+centered = false
+
+[node name="Sprite2D2" type="Sprite2D" parent="Background/Mountains"]
+material = SubResource("MountainsDepth")
+position = Vector2(1920, -150)
 texture = ExtResource("mountains")
 centered = false
 
@@ -517,11 +530,17 @@ mouse_filter = 2
 
 [node name="Treeline" type="ParallaxLayer" parent="Background"]
 motion_scale = Vector2(0.3, 0.4)
-motion_mirroring = Vector2(1920, 0)
+motion_mirroring = Vector2(3840, 0)
 
 [node name="Sprite2D" type="Sprite2D" parent="Background/Treeline"]
 material = SubResource("TreelineDepth")
 position = Vector2(0, -70)
+texture = ExtResource("treeline")
+centered = false
+
+[node name="Sprite2D2" type="Sprite2D" parent="Background/Treeline"]
+material = SubResource("TreelineDepth")
+position = Vector2(1920, -70)
 texture = ExtResource("treeline")
 centered = false
 
@@ -540,7 +559,7 @@ mouse_filter = 2
 
 [node name="Ricefields" type="ParallaxLayer" parent="Background"]
 motion_scale = Vector2(0.5, 0.6)
-motion_mirroring = Vector2(1920, 0)
+motion_mirroring = Vector2(3840, 0)
 
 [node name="Sprite2D" type="Sprite2D" parent="Background/Ricefields"]
 material = SubResource("RicefieldsDepth")
@@ -548,13 +567,25 @@ position = Vector2(0, 20)
 texture = ExtResource("rice")
 centered = false
 
+[node name="Sprite2D2" type="Sprite2D" parent="Background/Ricefields"]
+material = SubResource("RicefieldsDepth")
+position = Vector2(1920, 20)
+texture = ExtResource("rice")
+centered = false
+
 [node name="Road" type="ParallaxLayer" parent="Background"]
 motion_scale = Vector2(1.0, 1.0)
-motion_mirroring = Vector2(1920, 0)
+motion_mirroring = Vector2(3840, 0)
 
 [node name="Sprite2D" type="Sprite2D" parent="Background/Road"]
 material = SubResource("RoadDepth")
 position = Vector2(0, 0)
+texture = ExtResource("road")
+centered = false
+
+[node name="Sprite2D2" type="Sprite2D" parent="Background/Road"]
+material = SubResource("RoadDepth")
+position = Vector2(1920, 0)
 texture = ExtResource("road")
 centered = false
 
@@ -1149,10 +1180,16 @@ layer = 5
 z_index = 10
 motion_scale = Vector2(1.3, 1)
 motion_offset = Vector2(0, 200)
-motion_mirroring = Vector2(1920, 0)
+motion_mirroring = Vector2(3840, 0)
 
 [node name="Sprite2D" type="Sprite2D" parent="Foreground/Grass"]
 material = SubResource("SwayMat")
+texture = ExtResource("grass")
+centered = false
+
+[node name="Sprite2D2" type="Sprite2D" parent="Foreground/Grass"]
+material = SubResource("SwayMat")
+position = Vector2(1920, 0)
 texture = ExtResource("grass")
 centered = false
 

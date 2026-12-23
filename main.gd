@@ -1,8 +1,8 @@
 extends Node2D
 ## Banan: håller ihop kamera, parallax-effekter och atmosfär.
 
-const LEVEL_END := 17300.0
-const CAMERA_RISE := 420
+@export var level_end := 17300.0   ## sätts av gen_main.py
+@export var camera_rise := 420     ## hur långt kameran får lyfta (px)
 
 @export var cloud_drift_speed := 10.0  ## basfart för molnen (px/s); varje moln får egen fart
 const CLOUD_SPAN := 3840.0  ## samma som molnlagrens motion_mirroring
@@ -14,9 +14,9 @@ const CLOUD_DRIFT := {"CloudsFar": 0.5, "CloudsNear": 1.1}
 var _clouds: Array[Node2D] = []
 var _cloud_speeds: Array[float] = []
 @onready var pollen: GPUParticles2D = $Pollen
-@onready var vending_light: PointLight2D = $VendingLight
-@onready var rice_layer: ParallaxLayer = $Background/Ricefields
-@onready var rice_mat: ShaderMaterial = $Background/Ricefields/Sprite2D.material
+@onready var vending_light: PointLight2D = get_node_or_null("VendingLight")
+@onready var rice_layer: ParallaxLayer = get_node_or_null("Background/Ricefields")
+@onready var rice_mat: ShaderMaterial = (rice_layer.get_node("Sprite2D") as Sprite2D).material if rice_layer else null
 
 ## Fart för risfältets närmaste rader (resten av lagret följer rice_layer.motion_scale).
 ## Mjuk övergång i shadern gör att fältet inte glider som en stel skiva mot vägen.
@@ -35,7 +35,8 @@ var _light_energy := 1.0
 
 func _ready() -> void:
 	preload("res://device.gd").apply(self)
-	_light_energy = vending_light.energy
+	if vending_light:
+		_light_energy = vending_light.energy
 	# Moln längre fram (större) driver lite snabbare än de mindre/avlägsna.
 	for layer_name: String in CLOUD_DRIFT:
 		for c: Node in get_node("Background/" + layer_name).get_children():
@@ -44,10 +45,10 @@ func _ready() -> void:
 			_cloud_speeds.append(cloud_drift_speed * CLOUD_DRIFT[layer_name] * size_factor)
 	var cam: Camera2D = player.get_node("Camera2D")
 	cam.limit_left = 0
-	cam.limit_right = int(LEVEL_END)
+	cam.limit_right = int(level_end)
 	# Kameran står still i höjdled på marken, taken och i kronorna, men lyfter
 	# med vid höga hopp och glid (den sitter en bit under spelaren, se player.tscn).
-	cam.limit_top = -CAMERA_RISE
+	cam.limit_top = -camera_rise
 	cam.limit_bottom = 1080
 	cam.reset_smoothing()
 
@@ -79,9 +80,12 @@ func _process(delta: float) -> void:
 		_pollen_process.gravity = Vector3(8.0 + 70.0 * gust, -6.0 + 4.0 * gust, 0.0)
 		var cam_left := center.x - get_viewport_rect().size.x * 0.5
 		RenderingServer.global_shader_parameter_set("camera_left", cam_left)
-		var extra := rice_near_speed - rice_layer.motion_scale.x
-		rice_mat.set_shader_parameter("near_shift", fposmod(cam_left * extra / LAYER_WIDTH, 1.0))
+		if rice_layer:
+			var extra := rice_near_speed - rice_layer.motion_scale.x
+			rice_mat.set_shader_parameter("near_shift", fposmod(cam_left * extra / LAYER_WIDTH, 1.0))
 
+	if vending_light == null:
+		return
 	# Varuautomatens lysrör flimrar nästan omärkligt.
 	var flicker := 1.0 + 0.04 * sin(_time * 13.0) + 0.03 * sin(_time * 31.0)
 	if fmod(_time, 7.3) < 0.06:

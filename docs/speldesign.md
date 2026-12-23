@@ -1,7 +1,9 @@
 # Speldesign – förslag på den längre resan
 
-Status: **fas 1 klar** (december 2026) – kapitel 1 är spelbart med story, glidflyg,
-vindklockor, lövfrön, hållplatser, titelskärm och sparning. Nästa: fas 2, Byn.
+Status: **fas 1 och 2 klara** (december 2026) – kapitel 1 är spelbart med story, glidflyg,
+vindklockor, lövfrön, hållplatser, titelskärm och sparning. Kapitel 2, Byn, har
+takvägar, studsande markiser, tvättlinor och katter; alla dess bilder är byggda i kod.
+Nästa: fas 3, Floden och bron.
 
 ## Kort sagt
 

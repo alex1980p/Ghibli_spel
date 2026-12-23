@@ -68,6 +68,8 @@ func _surface_kind(surface: Object) -> String:
 		return "tree"
 	if n == "Ground":
 		return "road"
+	if n == "Rope" or n.contains("Awning"):
+		return "none"
 	return "roof"
 
 

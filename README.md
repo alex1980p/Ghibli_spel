@@ -23,8 +23,8 @@ Håll inne hoppet för ett högre hopp. Handkontroll fungerar också.
 ## Storyn
 
 Bussen kommer aldrig. Hana går till fots mot mormors sommarfest, fem hållplatser bort,
-och samlar upp vindklockorna som stormen spridit längs vägen. Kapitel 1 är klart;
-byn, floden, skogen och festen kommer.
+och samlar upp vindklockorna som stormen spridit längs vägen. Kapitel 1 och 2
+(Busshållplatsen och Byn) är klara; floden, skogen och festen kommer.
 
 ## Det här finns i spelet
 

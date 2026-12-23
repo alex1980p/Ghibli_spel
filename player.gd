@@ -112,6 +112,15 @@ func respawn(at: Vector2) -> void:
 	camera.reset_smoothing()
 
 
+## Studs från t.ex. en markis: hopp behöver inte tryckas, men hålls det in blir studsen högre.
+func bounce(speed: float) -> void:
+	velocity.y = -speed
+	_jumping = false
+	_coyote = 0.0
+	_buffer = 0.0
+	_squash_v -= 11.0
+
+
 func _set_gliding(on: bool) -> void:
 	if on != gliding:
 		gliding = on

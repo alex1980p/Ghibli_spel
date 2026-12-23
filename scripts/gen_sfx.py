@@ -111,3 +111,16 @@ save("click", click, 0.45)
 tt = t(0.35)
 flap = lowpass(rng.standard_normal(len(tt)), 0.25) * np.exp(-tt * 9) * (1 + 0.5 * np.sin(2 * np.pi * 22 * tt))
 save("cloak", flap, 0.5)
+
+# Markisen: dovt "boing" där tonen glider upp, med lite dukfladder.
+tt = t(0.55)
+f = 150 + 190 * (1 - np.exp(-tt * 9)) + 14 * np.sin(2 * np.pi * 13 * tt) * np.exp(-tt * 5)
+boing = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-tt * 6.5) + 0.35 * lowpass(rng.standard_normal(len(tt)), 0.2) * np.exp(-tt * 22)
+save("boing", boing * np.minimum(tt / 0.004, 1), 0.6)
+
+# Katten: kort jam, tonen upp och ner med några övertoner.
+tt = t(0.5)
+f = 520 + 260 * np.sin(np.pi * np.clip(tt / 0.42, 0, 1)) ** 0.8
+ph = 2 * np.pi * np.cumsum(f) / SR
+meow = sum(a * np.sin(k * ph) for k, a in ((1, 1), (2, 0.6), (3, 0.35), (4, 0.15)))
+save("meow", meow * np.sin(np.pi * np.clip(tt / 0.46, 0, 1)) ** 0.7, 0.4)

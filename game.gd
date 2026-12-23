@@ -9,7 +9,7 @@ const SAVE_PATH := "user://save.cfg"
 ## Resans fem hållplatser. scene = "" betyder att kapitlet inte är byggt än.
 const CHAPTERS := [
 	{"id": "kap1", "title": "Busshållplatsen", "clock": "16.30", "scene": "res://main.tscn", "chimes": 3},
-	{"id": "kap2", "title": "Byn", "clock": "17.15", "scene": "", "chimes": 3},
+	{"id": "kap2", "title": "Byn", "clock": "17.15", "scene": "res://kap2.tscn", "chimes": 3},
 	{"id": "kap3", "title": "Floden och bron", "clock": "18.00", "scene": "", "chimes": 3},
 	{"id": "kap4", "title": "Skogen", "clock": "18.45", "scene": "", "chimes": 3},
 	{"id": "kap5", "title": "Festen på kullen", "clock": "19.30", "scene": "", "chimes": 3},
@@ -23,6 +23,8 @@ const SFX := {
 	"gust": preload("res://audio/sfx/gust.wav"),
 	"click": preload("res://audio/sfx/click.wav"),
 	"cloak": preload("res://audio/sfx/cloak.wav"),
+	"boing": preload("res://audio/sfx/boing.wav"),
+	"meow": preload("res://audio/sfx/meow.wav"),
 }
 
 enum Start { TITLE, INTRO, PLAY }

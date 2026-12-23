@@ -233,10 +233,14 @@ func show_end(result: Dictionary) -> void:
 	again.pressed.connect(func(): restart_chapter.emit())
 	row.add_child(again)
 	var next := Kit.button("Nästa kapitel", 400)
-	next.disabled = true
-	next.tooltip_text = "Kommer snart"
+	var n: int = result.get("next_index", -1)
+	if Game.is_built(n):
+		next.pressed.connect(func(): play_chapter.emit(n))
+	else:
+		next.disabled = true
+		next.tooltip_text = "Kommer snart"
 	row.add_child(next)
 	var home := Kit.button("Till titeln", 400)
 	home.pressed.connect(func(): to_title.emit())
 	row.add_child(home)
-	again.grab_focus.call_deferred()
+	(again if next.disabled else next).grab_focus.call_deferred()

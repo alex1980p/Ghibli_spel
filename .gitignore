@@ -10,3 +10,4 @@ build/
 _autotest/
 # Förhandsinspelningar (stora GIF:ar, bara lokala)
 docs/*.gif
+__pycache__/

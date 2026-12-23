@@ -7,7 +7,8 @@ Spelas på https://alex1980p.github.io/Ghibli_spel/ (GitHub Pages, repo `alex198
 
 Resan och storyn ("Sista bussen", fem kapitel) står i `docs/speldesign.md`. **Fas 1 är klar:**
 kapitel 1 med titelskärm, story, glidflyg, lövfrön, vindklockor, hållplatser och sparning.
-Kapitel 2–5 väntar på bilder (se arbetsordningen där).
+**Fas 2 är klar:** kapitel 2, Byn (`kap2.tscn`), där alla bilder är byggda i kod.
+Kapitel 3–5 återstår.
 
 ## Teknik
 
@@ -30,6 +31,10 @@ gameplay/flow.gd         Kapitlets regi (nod "Flow"): titel -> intro -> spel -> 
 gameplay/seeds.gd        Lövfrön (alla ritas av en nod), tonen stiger i kedjor
 gameplay/chime.gd        Vindklocka: klingar på håll, kan gömmas i lövverk; flying=true i introt
 gameplay/checkpoint.gd   Busshållplatsskylt = kontrollpunkt
+gameplay/awning.gd       Markis som studsar (spelarens bounce()), duken bågnar via dip_* i shadow_receiver
+gameplay/laundry.gd      Tvättlina man går på: sviktar, ger högre hopp, tvätten vajar (ritas i _draw)
+gameplay/cat.gd          Bykatt på taken (ritas i _draw)
+kap2.tscn                Kapitel 2 (GENERERAS)
 gameplay/companion.gd    Fläkten, lövvirveln som följer Hana och leder mot klockor
 ui/                      ui_kit (stil), hud, menus (titel/kapitel/paus/slut), story_ui (brev, texter)
 player.tscn / player.gd  Spelaren: Mario-fysik, glidflyg, animationsval, följdrörelser, signaler
@@ -43,6 +48,7 @@ platform.gd/.tscn        GAMLA svävande plattformar, används inte (låt ligga 
 shaders/                 Se "Shaders" nedan
 assets/raw/              Användarens original från Gemini (1344×756 JPG) – källor, exporteras ej
 assets/sprites/v2/       Bearbetade lager (1920 bred, sömlösa) + clouds/ och props/
+assets/sprites/byn/      Byns bilder + .json med gåbara ytor (GENERERAS av blender/byn/bygg_byn.sh)
 assets/sprites/player_hd Karaktärens bildrutor, 384×384 (35 st)
 assets/sprites/*.png     Äldre lager från första versionen + fg_grass.png (förgrundsgräset, används)
 audio/                   Musik (Flying Downhill 2.mp3); audio/sfx/ genereras av scripts/gen_sfx.py
@@ -52,10 +58,12 @@ docs/                    bildinstruktioner.md; *.gif är lokala förhandsinspeln
 build/web/               Webbexporten (gitignorerad; kopieras till grenen gh-pages)
 ```
 
-## Viktigast: main.tscn genereras
+## Viktigast: scenerna genereras
 
-`main.tscn` skrivs av **`python3 scripts/gen_main.py`**. Redigera aldrig main.tscn för hand –
-ändra i gen_main.py och kör om. Där finns:
+`main.tscn` (kapitel 1) och `kap2.tscn` skrivs av **`python3 scripts/gen_main.py`** (lägg till `kap2`
+för bara ett). Redigera aldrig scenerna för hand. gen_main.py innehåller kapitel 1:s värden;
+varje annat kapitel har `scripts/kapitel/<id>.py` som skriver över samma namn (`C("NAMN", standard)`).
+Nytt kapitel: ny fil där + rad i `CHAPTERS` (game.gd) + texter i story.gd. I gen_main.py finns:
 
 - **Banan** `LEVEL`: (namn, textur, x, skala, spegla, gåbar?). Kluster = trappa från vägen:
   buske → automat → busskurens tak / trädkrona. `SURFACES` anger gåbara avsatser
@@ -86,11 +94,26 @@ build/web/               Webbexporten (gitignorerad; kopieras till grenen gh-pag
 
 ## Vindklockor och glid (banregler)
 
+- Byn: två portar (`GateA/B`) stänger gränden och kan inte hoppas över från marken. Markisen når
+  ~700 px med hopp intryckt. Lägg inga gåbara ytor rakt ovanför en markis (de fångar upp studsen).
+
 - Spelarens bröst = fötter − 130 px; upplockningsradie klocka 100, frö 88.
 - Från vägen når bröstet högst y ≈ 274 → en klocka med y < ~170 nås inte från marken.
 - Glidklockan (nr 2, x 11700, y 110) ligger i en öppen lucka efter träd D: vanligt hopp från
   krona D når 141 px från den, buskar/automater i E längre bort; styrt glid når den.
   Flyttas klustren i E/D måste det testas om (bot som hoppar från varje avsats mot klockan).
+
+## Byns bilder byggs i kod (blender/byn/)
+
+- `bygg_byn.sh [namn …]` renderar i Blender och målar om till akvarell. En rendering i taget:
+  tre samtidigt tar slut på grafikminnet. Kör `--import` och gen_main.py efteråt.
+- `lib.py` byggsats (tak, plankor, shoji, lövklungor, ljus, kamera), `bygg.py` hus och föremål,
+  `lager.py` gränd/trädgårdar/bytak (sömlösa via `repeat(P)`), `himmel.py` himmel och kullar (numpy),
+  `akvarell.py` filtret: penselfläckar + papperskorn + tusch där objekt-id/riktning ändras.
+- 180 px/m i bilderna, skala 0,875 i spelet (= 158 px/m). Gåbara ytor räknas ut från modellen.
+- .import-filerna i assets/sprites/byn har förlustkomprimering (0,9): halverar tillskottet i webbfilen.
+- `deepen` i shadow_receiver: kapitel 1 är inställt efter en mörkare, "dubbelt" multiplicerad bild (1);
+  byn använder 0,12.
 
 ## Skala (busskuren är referensen)
 
@@ -155,6 +178,7 @@ och ta sedan bort `_autotest/` (gitignorerad).
 - **Hopptest:** en bot ställs på varje avsats och styr mot nästa (alla par i banan). Ska ge
   0 missar efter ändringar i `LEVEL`/`SURFACES` eller spelarens fysik.
 - Kontrollera `mcp__godot__run_project` + `get_debug_output` (inga fel/varningar).
+- Lager måste vara två bilder breda (3840), annars saknas landskap till höger på skärmar > 1920.
 - Snabb fysik i test: `--fixed-fps 60 --disable-vsync` (inte `Engine.time_scale`, det ger för grova steg).
 - Test som går igenom menyer/story skriver till sparfilen: ta bort
   `~/Library/Application Support/Godot/app_userdata/Ghibli-spel/save.cfg` efteråt.

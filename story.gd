@@ -29,6 +29,17 @@ const CHAPTERS := {
 		],
 		"next": "Nästa hållplats: Byn – tegeltak, gränder och tvättlinor som gungar i vinden.",
 	},
+	"kap2": {
+		"intro": [
+			{"text": "Kvart över fem. I byn har de första lamporna redan tänts."},
+			{"text": "Gränden är full av murar. Men över taken är vägen fri."},
+			{"text": "Någonstans däruppe klingar det.", "event": "breeze"},
+		],
+		"outro": [
+			{"text": "Bakom sista huset hörs vatten. Floden är nära nu."},
+		],
+		"next": "Nästa hållplats: Floden och bron – stockar som flyter och plankor som inte håller.",
+	},
 }
 
 ## Tips som visas första gången de behövs. Nyckel -> [dator, mobil].
@@ -37,6 +48,8 @@ const HINTS := {
 	"jump": ["Mellanslag för att hoppa – håll in för högre hopp", "Stora knappen till höger för att hoppa – håll in för högre hopp"],
 	"run": ["Håll Shift för att springa och hoppa längre", "Springknappen slår på springet – då hoppar du längre"],
 	"glide": ["Tryck hopp igen i luften och håll in – kappan bär dig i vinden", "Tryck hopp igen i luften och håll in – kappan bär dig i vinden"],
+	"awning": ["Markisen fjädrar! Håll in hopp så studsar du högre", "Markisen fjädrar! Håll in hopp så studsar du högre"],
+	"rope": ["Tvättlinan bär dig – och ger ett högre hopp", "Tvättlinan bär dig – och ger ett högre hopp"],
 	"chime": ["Vindklockor klingar när du är nära. Lyssna efter dem!", "Vindklockor klingar när du är nära. Lyssna efter dem!"],
 }
 
